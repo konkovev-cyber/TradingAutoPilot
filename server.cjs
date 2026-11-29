@@ -17,7 +17,7 @@ if (connectionString) {
   pool = new Pool({
     connectionString,
     ssl: connectionString.includes('localhost') ? false : (process.env.PGSSLMODE === 'disable' ? false : undefined),
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: 15000,
   });
   console.log('[DB] Connecting to PostgreSQL via DATABASE_URL...');
 } else {
@@ -41,7 +41,7 @@ const memoryStore = {
 };
 
 // Initialize DB schema on startup
-async function initDb() {
+async function initDb(attempt = 1) {
   if (!pool) return;
   try {
     const client = await pool.connect();
@@ -374,7 +374,10 @@ async function initDb() {
       client.release();
     }
   } catch (err) {
-    console.error('[DB] Error initializing schema:', err.message);
+    console.error(`[DB] Error initializing schema (attempt ${attempt}/5):`, err.message);
+    if (attempt < 5) {
+      setTimeout(() => initDb(attempt + 1), 3000);
+    }
   }
 }
 
