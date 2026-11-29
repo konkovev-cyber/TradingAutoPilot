@@ -11,7 +11,6 @@ import BotCapabilities from "@/components/bots/BotCapabilities";
 import BotTradeExample from "@/components/bots/BotTradeExample";
 import BotVideo from "@/components/bots/BotVideo";
 import BotBacktest from "@/components/bots/BotBacktest";
-import LiveTradeTicker from "@/components/LiveTradeTicker";
 import FAQ from "@/components/FAQ";
 import { useI18n } from "@/lib/i18n";
 import { useContent, useContacts } from "@/lib/site-content";
@@ -352,7 +351,6 @@ export default function BotDetailPage() {
           {/* ═══════════════════════════════════════════════════════════
               РАЗДЕЛ «О РОБОТЕ» — ИДЕТ СРАЗУ ПОСЛЕ БАННЕРА
           ═══════════════════════════════════════════════════════════ */}
-          <LiveTradeTicker />
           <main id="main" className="py-12 sm:py-16 bg-slate-50 dark:bg-[#070d18] transition-colors duration-300">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
