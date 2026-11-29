@@ -3,13 +3,6 @@ import { Layers, Coins, MousePointerClick, LineChart, BellRing, ChevronRight } f
 import { useI18n } from "@/lib/i18n";
 import { botText, type BotData } from "@/data/bots";
 
-const DEFAULT_BULLETS = [
-  "работать с тремя биржами (Bybit, OKX, BingX) — на каждой один Демо и один Реальный аккаунт;",
-  "выбирать монеты списком или вводить вручную и настраивать каждую монету отдельно;",
-  "мгновенно закрывать позицию по одной монете одной кнопкой;",
-  "показывать открытые позиции, историю сделок, статистику и «живой» журнал работы;",
-  "надёжно доставлять уведомления — они не теряются, даже если на время пропала связь.",
-];
 
 const CAPABILITY_CARDS = [
   {
