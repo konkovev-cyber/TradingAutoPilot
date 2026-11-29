@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Send, ShieldCheck, Sparkles, Zap } from "lucide-react";
@@ -7,6 +8,8 @@ import { useBots } from "@/lib/use-bots";
 import { botText } from "@/data/bots";
 import { BotAvatar } from "./bots/BotCard";
 import HeroProjectCarousel from "./HeroProjectCarousel";
+import HeroTelegramMock from "./HeroTelegramMock";
+import LiveTradeTicker from "./LiveTradeTicker";
 
 function WaveLayer({ gradientId, withDefs, className, opacity }: { gradientId: string; withDefs?: boolean; className?: string; opacity?: number }) {
   return (
@@ -35,6 +38,7 @@ export default function Hero() {
   const c = useContent();
   const contacts = useContacts();
   const bots = useBots();
+  const [rightTab, setRightTab] = useState<"telegram" | "carousel">("telegram");
   const trust = [c("hero", "trust1", t("hero.trust1")), c("hero", "trust2", t("hero.trust2")), c("hero", "trust3", t("hero.trust3"))];
   const enter = (delay: number) => ({
     initial: { opacity: 0, y: 18 },
@@ -43,7 +47,7 @@ export default function Hero() {
   });
 
   return (
-    <section id="project" className="relative isolate overflow-hidden bg-white pb-20 pt-[110px] sm:pt-[150px] md:pt-[200px] text-slate-900 transition-colors dark:bg-[#07091b] dark:text-white md:pb-32">
+    <section id="project" className="relative isolate overflow-hidden bg-white pb-20 pt-[95px] sm:pt-[130px] md:pt-[160px] text-slate-900 transition-colors dark:bg-[#07091b] dark:text-white md:pb-32">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[190px] overflow-hidden">
         <div className={`absolute inset-y-0 left-0 flex w-[200%] opacity-40 ${reduceMotion ? "" : "hero-wave-track-rev"}`}>
           <WaveLayer gradientId="heroWaveBack" withDefs className="h-full w-1/2" />
@@ -63,6 +67,11 @@ export default function Hero() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+        {/* 1. Live Signals Ticker Strip right at top of hero */}
+        <div className="mb-8 sm:mb-12 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm">
+          <LiveTradeTicker />
+        </div>
+
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <motion.div {...enter(0)} className="max-w-xl">
             <span className="mb-4 sm:mb-5 inline-flex items-center gap-2 rounded-lg border-2 border-dashed border-amber-400/80 bg-amber-50 px-3.5 py-1.5 sm:px-4 sm:py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-600 shadow-sm dark:border-amber-400/60 dark:bg-amber-400/10 dark:text-amber-300">
@@ -94,8 +103,48 @@ export default function Hero() {
             </div>
           </motion.div>
 
-          <motion.div {...enter(0.18)}>
-            <HeroProjectCarousel />
+          {/* Right column: Interactive Telegram Bot Mock / Project Carousel Switcher */}
+          <motion.div {...enter(0.18)} className="w-full">
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800/90 p-1 border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setRightTab("telegram")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    rightTab === "telegram"
+                      ? "bg-sky-500 text-white shadow-sm"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  📱 Telegram-бот (Демо)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightTab("carousel")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    rightTab === "carousel"
+                      ? "bg-indigo-600 text-white shadow-sm"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  💡 О проекте
+                </button>
+              </div>
+
+              <div className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span>Сервер 24/7</span>
+              </div>
+            </div>
+
+            {rightTab === "telegram" ? (
+              <HeroTelegramMock />
+            ) : (
+              <HeroProjectCarousel />
+            )}
           </motion.div>
         </div>
 
