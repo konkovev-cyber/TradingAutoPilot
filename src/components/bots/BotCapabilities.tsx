@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { botText, type BotData } from "@/data/bots";
 
 const DEFAULT_BULLETS = [
-  "работать с тремя биржами и подключать несколько аккаунтов (до 5), в том числе demo и реальный;",
+  "работать с тремя биржами (Bybit, OKX, BingX) — на каждой один Демо и один Реальный аккаунт;",
   "выбирать монеты списком или вводить вручную и настраивать каждую монету отдельно;",
   "мгновенно закрывать позицию по одной монете одной кнопкой;",
   "показывать открытые позиции, историю сделок, статистику и «живой» журнал работы;",
@@ -14,8 +14,8 @@ const DEFAULT_BULLETS = [
 const CAPABILITY_CARDS = [
   {
     num: 1,
-    title: "3 биржи и до 5 аккаунтов",
-    desc: "Bybit, OKX, BingX. До 5 аккаунтов одновременно: demo и реальные",
+    title: "3 биржи: Демо и Реальный",
+    desc: "Bybit, OKX, BingX. На каждой — 1 Демо и 1 Реальный аккаунт",
     badgeBg: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-slate-950",
     border: "border-cyan-200 hover:border-cyan-400 dark:border-cyan-500/50 dark:hover:border-cyan-400",
     glow: "shadow-sm hover:shadow-cyan-100 dark:shadow-[0_0_24px_rgba(6,182,212,0.18)]",
@@ -105,7 +105,7 @@ export default function BotCapabilities({ bot }: { bot: BotData }) {
     <div className="space-y-4">
       <div>
         <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-          Что еще умеет бот
+          Что ещё умеет бот
         </h3>
       </div>
 
