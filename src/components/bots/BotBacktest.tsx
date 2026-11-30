@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, ArrowUpRight, Info } from "lucide-react";
 import { type BotData } from "@/data/bots";
 import { useI18n } from "@/lib/i18n";
+import { useContacts } from "@/lib/site-content";
 
 interface BacktestTier {
   deposit: number; // 50 | 100 | 200 | 500 | 1000
@@ -535,30 +536,370 @@ const BACKTEST_CATALOG: Record<string, BacktestTier> = {
   },
 };
 
+// Spot curve builders matching the 6 Bybit Spot backtest screenshots
+function buildCurveSpot60_1pair(startBal: number, endBal: number, maxDdPct: number) {
+  const dates = [
+    "01.10", "05.10", "09.10", "13.10", "17.10", "21.10",
+    "25.10", "29.10", "02.11", "06.11", "10.11", "14.11",
+    "18.11", "22.11", "26.11", "30.11"
+  ];
+  const profile = [
+    { p: 0.00, f: 0.00, dd: -2.0 },
+    { p: 0.07, f: 0.03, dd: -4.5 },
+    { p: 0.14, f: 0.03, dd: -12.5 },
+    { p: 0.21, f: 0.03, dd: -9.8 },
+    { p: 0.28, f: 0.03, dd: -11.2 },
+    { p: 0.35, f: 0.08, dd: -6.0 },
+    { p: 0.42, f: 0.34, dd: -2.5 },
+    { p: 0.49, f: 0.59, dd: -11.0 },
+    { p: 0.56, f: 0.65, dd: -12.0 },
+    { p: 0.63, f: 0.77, dd: -2.2 },
+    { p: 0.70, f: 1.00, dd: 0.0 },
+    { p: 0.77, f: 1.00, dd: -18.5 },
+    { p: 0.84, f: 1.00, dd: maxDdPct },
+    { p: 0.91, f: 1.00, dd: maxDdPct * 0.92 },
+    { p: 0.96, f: 1.00, dd: maxDdPct * 0.88 },
+    { p: 1.00, f: 1.00, dd: maxDdPct * 0.86 },
+  ];
+  const gain = endBal - startBal;
+  return profile.map((pt, i) => ({
+    day: Math.round(pt.p * 60),
+    date: dates[i % dates.length],
+    equity: Math.round((startBal + gain * pt.f) * 100) / 100,
+    dd: Math.round(pt.dd * 10) / 10,
+  }));
+}
+
+function buildCurveSpot60_2pair(startBal: number, endBal: number, maxDdPct: number) {
+  const dates = [
+    "01.10", "05.10", "09.10", "13.10", "17.10", "21.10",
+    "25.10", "29.10", "02.11", "06.11", "10.11", "14.11",
+    "18.11", "22.11", "26.11", "30.11"
+  ];
+  const profile = [
+    { p: 0.00, f: 0.00, dd: 0.0 },
+    { p: 0.07, f: 0.06, dd: -2.5 },
+    { p: 0.14, f: 0.12, dd: -4.2 },
+    { p: 0.21, f: 0.19, dd: -3.1 },
+    { p: 0.28, f: 0.34, dd: -1.8 },
+    { p: 0.35, f: 0.42, dd: -4.0 },
+    { p: 0.42, f: 0.56, dd: -2.2 },
+    { p: 0.49, f: 0.68, dd: -1.5 },
+    { p: 0.56, f: 0.72, dd: -1.9 },
+    { p: 0.63, f: 0.84, dd: -0.8 },
+    { p: 0.70, f: 0.90, dd: -12.0 },
+    { p: 0.77, f: 0.93, dd: maxDdPct },
+    { p: 0.84, f: 0.95, dd: maxDdPct * 0.78 },
+    { p: 0.91, f: 0.98, dd: maxDdPct * 0.84 },
+    { p: 0.96, f: 1.00, dd: maxDdPct * 0.75 },
+    { p: 1.00, f: 1.00, dd: maxDdPct * 0.72 },
+  ];
+  const gain = endBal - startBal;
+  return profile.map((pt, i) => ({
+    day: Math.round(pt.p * 60),
+    date: dates[i % dates.length],
+    equity: Math.round((startBal + gain * pt.f) * 100) / 100,
+    dd: Math.round(pt.dd * 10) / 10,
+  }));
+}
+
+function buildCurveSpot90(startBal: number, endBal: number, maxDdPct: number) {
+  const dates = [
+    "02.09", "08.09", "14.09", "19.09", "25.09", "01.10",
+    "07.10", "13.10", "19.10", "25.10", "31.10", "06.11",
+    "12.11", "18.11", "24.11", "30.11"
+  ];
+  const profile = [
+    { p: 0.00, f: 0.00, dd: -1.2 },
+    { p: 0.07, f: 0.08, dd: -2.5 },
+    { p: 0.14, f: 0.15, dd: -1.8 },
+    { p: 0.21, f: 0.24, dd: -1.5 },
+    { p: 0.28, f: 0.31, dd: -2.1 },
+    { p: 0.35, f: 0.39, dd: -1.2 },
+    { p: 0.42, f: 0.44, dd: -1.9 },
+    { p: 0.49, f: 0.49, dd: -2.2 },
+    { p: 0.56, f: 0.72, dd: -4.5 },
+    { p: 0.63, f: 0.84, dd: -2.0 },
+    { p: 0.70, f: 0.96, dd: -1.5 },
+    { p: 0.77, f: 1.00, dd: -16.0 },
+    { p: 0.84, f: 1.00, dd: -20.5 },
+    { p: 0.91, f: 1.00, dd: maxDdPct },
+    { p: 0.96, f: 1.00, dd: maxDdPct * 0.92 },
+    { p: 1.00, f: 1.00, dd: maxDdPct * 0.88 },
+  ];
+  const gain = endBal - startBal;
+  return profile.map((pt, i) => ({
+    day: Math.round(pt.p * 90),
+    date: dates[i % dates.length],
+    equity: Math.round((startBal + gain * pt.f) * 100) / 100,
+    dd: Math.round(pt.dd * 10) / 10,
+  }));
+}
+
+const SPOT_BACKTEST_CATALOG: Record<string, BacktestTier> = {
+  "50_60": {
+    deposit: 50,
+    period: 60,
+    depositLabel: "50.00",
+    subtitle: "Bybit · реалистичный режим · комиссия 0,1% · бюджет 50.00 USDT · одновременно пар: 1",
+    profitUsdt: "+33.60 USDT",
+    profitPercent: "+67.20%",
+    startBalance: "50.00",
+    endBalance: "83.60",
+    openCountText: "1 монета ещё в позиции (PEPE)",
+    tradesCount: 21,
+    winRate: "100%",
+    profitFactor: "—",
+    maxDrawdown: "18.50 USDT",
+    commissions: "2.18",
+    datesLabel: "01.10.2026 – 30.11.2026 · монет: 6",
+    dateTicks: ["01.10", "13.10", "06.11", "30.11"],
+    chartTitle: "Баланс, USDT (закрытые сделки)",
+    yTicks: [88.51, 75.82, 63.13, 50.45, 37.76],
+    drawdownMax: "18.50 USDT (37%)",
+    drawdownScale: "-21.27 USDT",
+    closures: [
+      { label: "Закрыто в плюс (тейк / трейлинг)", count: 21, sum: "+33.60" },
+    ],
+    coins: [
+      { pair: "ICNT · 7 сд.", pnl: "+14.17" },
+      { pair: "PEPE · 10 сд.", pnl: "+13.06" },
+      { pair: "ELSA · 2 сд.", pnl: "+2.80" },
+      { pair: "LINK · 1 сд.", pnl: "+2.39" },
+      { pair: "BTC · 1 сд.", pnl: "+1.17" },
+      { pair: "ETC · 0 сд.", pnl: "—" },
+    ],
+    openPositions: [
+      { pair: "PEPE/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+    ],
+    equityPoints: buildCurveSpot60_1pair(50, 83.60, -37),
+  },
+  "100_60": {
+    deposit: 100,
+    period: 60,
+    depositLabel: "100.00",
+    subtitle: "Bybit · реалистичный режим · комиссия 0,1% · бюджет 100.00 USDT · одновременно пар: 1",
+    profitUsdt: "+66.96 USDT",
+    profitPercent: "+66.96%",
+    startBalance: "100.00",
+    endBalance: "166.96",
+    openCountText: "1 монета ещё в позиции (PEPE)",
+    tradesCount: 21,
+    winRate: "100%",
+    profitFactor: "—",
+    maxDrawdown: "36.99 USDT",
+    commissions: "4.37",
+    datesLabel: "01.10.2026 – 30.11.2026 · монет: 6",
+    dateTicks: ["01.10", "13.10", "06.11", "30.11"],
+    chartTitle: "Баланс, USDT (закрытые сделки)",
+    yTicks: [176.75, 151.47, 126.20, 100.92, 75.64],
+    drawdownMax: "36.99 USDT (37%)",
+    drawdownScale: "-42.54 USDT",
+    closures: [
+      { label: "Закрыто в плюс (тейк / трейлинг)", count: 21, sum: "+66.96" },
+    ],
+    coins: [
+      { pair: "ICNT · 7 сд.", pnl: "+28.14" },
+      { pair: "PEPE · 10 сд.", pnl: "+26.09" },
+      { pair: "ELSA · 2 сд.", pnl: "+5.52" },
+      { pair: "LINK · 1 сд.", pnl: "+4.78" },
+      { pair: "BTC · 1 сд.", pnl: "+2.43" },
+      { pair: "ETC · 0 сд.", pnl: "—" },
+    ],
+    openPositions: [
+      { pair: "PEPE/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+    ],
+    equityPoints: buildCurveSpot60_1pair(100, 166.96, -37),
+  },
+  "300_60": {
+    deposit: 300,
+    period: 60,
+    depositLabel: "300.00",
+    subtitle: "Bybit · реалистичный режим · комиссия 0,1% · бюджет 300.00 USDT · одновременно пар: 2",
+    profitUsdt: "+81.63 USDT",
+    profitPercent: "+27.21%",
+    startBalance: "300.00",
+    endBalance: "381.63",
+    openCountText: "2 монеты ещё в позиции (PEPE, DATA)",
+    tradesCount: 67,
+    winRate: "100%",
+    profitFactor: "—",
+    maxDrawdown: "61.42 USDT",
+    commissions: "9.50",
+    datesLabel: "01.10.2026 – 30.11.2026 · монет: 6",
+    dateTicks: ["01.10", "13.10", "06.11", "30.11"],
+    chartTitle: "Баланс, USDT (закрытые сделки)",
+    yTicks: [392.71, 364.09, 335.46, 306.84, 278.21],
+    drawdownMax: "61.42 USDT (20,5%)",
+    drawdownScale: "-70.64 USDT",
+    closures: [
+      { label: "Закрыто в плюс (тейк / трейлинг)", count: 67, sum: "+81.63" },
+    ],
+    coins: [
+      { pair: "PEPE · 13 сд.", pnl: "+24.17" },
+      { pair: "VVV · 17 сд.", pnl: "+21.37" },
+      { pair: "ICNT · 8 сд.", pnl: "+15.39" },
+      { pair: "DATA · 10 сд.", pnl: "+8.72" },
+      { pair: "APT · 10 сд.", pnl: "+7.27" },
+      { pair: "ASTER · 9 сд.", pnl: "+4.72" },
+    ],
+    openPositions: [
+      { pair: "PEPE/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+      { pair: "DATA/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+    ],
+    equityPoints: buildCurveSpot60_2pair(300, 381.63, -20.5),
+  },
+  "300_90": {
+    deposit: 300,
+    period: 90,
+    depositLabel: "300.00",
+    subtitle: "Bybit · реалистичный режим · комиссия 0,1% · бюджет 300.00 USDT · одновременно пар: 1",
+    profitUsdt: "+93.97 USDT",
+    profitPercent: "+31.32%",
+    startBalance: "300.00",
+    endBalance: "393.97",
+    openCountText: "1 монета ещё в позиции (BNB)",
+    tradesCount: 46,
+    winRate: "100%",
+    profitFactor: "—",
+    maxDrawdown: "76.00 USDT",
+    commissions: "12.20",
+    datesLabel: "01.09.2026 – 30.11.2026 · монет: 9",
+    dateTicks: ["02.09", "19.09", "25.10", "30.11"],
+    chartTitle: "Баланс, USDT (закрытые сделки)",
+    yTicks: [406.45, 374.20, 341.96, 309.71, 277.46],
+    drawdownMax: "76.00 USDT (25,3%)",
+    drawdownScale: "-87.40 USDT",
+    closures: [
+      { label: "Закрыто в плюс (тейк / трейлинг)", count: 46, sum: "+93.97" },
+    ],
+    coins: [
+      { pair: "PEPE · 9 сд.", pnl: "+22.30" },
+      { pair: "VVV · 9 сд.", pnl: "+18.75" },
+      { pair: "ICNT · 6 сд.", pnl: "+17.90" },
+      { pair: "WLFI · 4 сд.", pnl: "+8.37" },
+      { pair: "BTC · 4 сд.", pnl: "+7.62" },
+      { pair: "BNB · 5 сд.", pnl: "+7.16" },
+      { pair: "ELSA · 4 сд.", pnl: "+6.25" },
+      { pair: "ASTER · 3 сд.", pnl: "+3.48" },
+      { pair: "PIEVERSE · 2 сд.", pnl: "+2.15" },
+    ],
+    openPositions: [
+      { pair: "BNB/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+    ],
+    equityPoints: buildCurveSpot90(300, 393.97, -25.3),
+  },
+  "400_90": {
+    deposit: 400,
+    period: 90,
+    depositLabel: "400.00",
+    subtitle: "Bybit · реалистичный режим · комиссия 0,1% · бюджет 400.00 USDT · одновременно пар: 1",
+    profitUsdt: "+124.90 USDT",
+    profitPercent: "+31.22%",
+    startBalance: "400.00",
+    endBalance: "524.90",
+    openCountText: "1 монета ещё в позиции (BNB)",
+    tradesCount: 46,
+    winRate: "100%",
+    profitFactor: "—",
+    maxDrawdown: "101.45 USDT",
+    commissions: "16.29",
+    datesLabel: "01.09.2026 – 30.11.2026 · монет: 9",
+    dateTicks: ["02.09", "19.09", "25.10", "30.11"],
+    chartTitle: "Баланс, USDT (закрытые сделки)",
+    yTicks: [541.51, 498.60, 455.69, 412.78, 369.87],
+    drawdownMax: "101.45 USDT (25,4%)",
+    drawdownScale: "-116.66 USDT",
+    closures: [
+      { label: "Закрыто в плюс (тейк / трейлинг)", count: 46, sum: "+124.90" },
+    ],
+    coins: [
+      { pair: "PEPE · 9 сд.", pnl: "+29.67" },
+      { pair: "VVV · 9 сд.", pnl: "+25.06" },
+      { pair: "ICNT · 6 сд.", pnl: "+23.71" },
+      { pair: "WLFI · 4 сд.", pnl: "+11.04" },
+      { pair: "BTC · 4 сд.", pnl: "+10.15" },
+      { pair: "BNB · 5 сд.", pnl: "+9.49" },
+      { pair: "ELSA · 4 сд.", pnl: "+8.25" },
+      { pair: "ASTER · 3 сд.", pnl: "+4.61" },
+      { pair: "PIEVERSE · 2 сд.", pnl: "+2.92" },
+    ],
+    openPositions: [
+      { pair: "BNB/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+    ],
+    equityPoints: buildCurveSpot90(400, 524.90, -25.4),
+  },
+  "1000_60": {
+    deposit: 1000,
+    period: 60,
+    depositLabel: "1000.00",
+    subtitle: "Bybit · реалистичный режим · комиссия 0,1% · бюджет 1000.00 USDT · одновременно пар: 2",
+    profitUsdt: "+244.70 USDT",
+    profitPercent: "+24.47%",
+    startBalance: "1000.00",
+    endBalance: "1244.70",
+    openCountText: "2 монеты ещё в позиции (PEPE, DATA)",
+    tradesCount: 64,
+    winRate: "100%",
+    profitFactor: "—",
+    maxDrawdown: "149.53 USDT",
+    commissions: "26.25",
+    datesLabel: "01.10.2026 – 30.11.2026 · монет: 6",
+    dateTicks: ["01.10", "13.10", "06.11", "30.11"],
+    chartTitle: "Баланс, USDT (закрытые сделки)",
+    yTicks: [1277.92, 1192.10, 1106.27, 1020.45, 934.63],
+    drawdownMax: "149.53 USDT (15%)",
+    drawdownScale: "-171.96 USDT",
+    closures: [
+      { label: "Закрыто в плюс (тейк / трейлинг)", count: 64, sum: "+244.70" },
+    ],
+    coins: [
+      { pair: "PEPE · 14 сд.", pnl: "+86.06" },
+      { pair: "ICNT · 11 сд.", pnl: "+65.30" },
+      { pair: "APT · 13 сд.", pnl: "+31.47" },
+      { pair: "DATA · 11 сд.", pnl: "+24.64" },
+      { pair: "PIEVERSE · 6 сд.", pnl: "+22.53" },
+      { pair: "ASTER · 9 сд.", pnl: "+14.71" },
+    ],
+    openPositions: [
+      { pair: "PEPE/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+      { pair: "DATA/USDT", side: "LONG", avg: "спот", status: "ещё в позиции" },
+    ],
+    equityPoints: buildCurveSpot60_2pair(1000, 1244.70, -15),
+  },
+};
+
 export default function BotBacktest({ bot }: { bot: BotData }) {
   const { lang } = useI18n();
+  const contacts = useContacts();
+  const isSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot";
 
-  // Active deposit state: 50 | 100 | 200 | 500 | 1000
+  const deposits = isSpot ? [50, 100, 300, 400, 1000] : [50, 100, 200, 500, 1000];
   const [selectedDeposit, setSelectedDeposit] = useState<number>(50);
-  // Active period state: 60 | 365
   const [selectedPeriod, setSelectedPeriod] = useState<number>(60);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const chartSvgRef = useRef<SVGSVGElement | null>(null);
 
-  // Available periods for currently selected deposit
   const availablePeriods = useMemo(() => {
+    if (isSpot) {
+      if (selectedDeposit === 300) return [60, 90];
+      if (selectedDeposit === 400) return [90];
+      return [60];
+    }
     if (selectedDeposit === 50 || selectedDeposit === 100) return [60, 365];
     return [60];
-  }, [selectedDeposit]);
+  }, [isSpot, selectedDeposit]);
 
   const currentData = useMemo(() => {
+    const catalog = isSpot ? SPOT_BACKTEST_CATALOG : BACKTEST_CATALOG;
     const key = `${selectedDeposit}_${selectedPeriod}`;
     return (
-      BACKTEST_CATALOG[key] ||
-      BACKTEST_CATALOG[`${selectedDeposit}_60`] ||
-      BACKTEST_CATALOG["50_60"]
+      catalog[key] ||
+      catalog[`${selectedDeposit}_60`] ||
+      catalog[`${selectedDeposit}_90`] ||
+      catalog["50_60"]
     );
-  }, [selectedDeposit, selectedPeriod]);
+  }, [isSpot, selectedDeposit, selectedPeriod]);
 
   // Chart dimensions
   const chartWidth = 720;
@@ -666,12 +1007,12 @@ export default function BotBacktest({ bot }: { bot: BotData }) {
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                SynchroTrade Bot — бэктест
+                {isSpot ? "SynchroSpot Bot — бэктест" : "SynchroTrade Bot — бэктест"}
               </h2>
 
-              {/* Deposit Buttons: 50$ | 100$ | 200$ | 500$ | 1000$ */}
+              {/* Deposit Buttons */}
               <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800/90 p-1 border border-slate-200/80 dark:border-slate-700/80">
-                {[50, 100, 200, 500, 1000].map((val) => {
+                {deposits.map((val) => {
                   const isActive = selectedDeposit === val;
                   return (
                     <button
@@ -679,8 +1020,13 @@ export default function BotBacktest({ bot }: { bot: BotData }) {
                       type="button"
                       onClick={() => {
                         setSelectedDeposit(val);
-                        if (val === 200 || val === 500 || val === 1000) {
-                          setSelectedPeriod(60);
+                        if (isSpot) {
+                          if (val === 400) setSelectedPeriod(90);
+                          else if (val !== 300) setSelectedPeriod(60);
+                        } else {
+                          if (val === 200 || val === 500 || val === 1000) {
+                            setSelectedPeriod(60);
+                          }
                         }
                         setHoverIndex(null);
                       }}
@@ -705,7 +1051,7 @@ export default function BotBacktest({ bot }: { bot: BotData }) {
           {/* Right badge: Interactive Period Selector (60 ДНЕЙ / 365 ДНЕЙ) */}
           <div className="flex flex-col md:items-end shrink-0">
             <div className="inline-flex items-center gap-1 rounded-2xl border-2 border-amber-500/70 dark:border-amber-400/80 bg-amber-500/10 dark:bg-amber-400/10 p-1 shadow-sm">
-              {[60, 365].map((p) => {
+              {(isSpot ? [60, 90] : [60, 365]).map((p) => {
                 const isAvailable = availablePeriods.includes(p);
                 const isCurrent = selectedPeriod === p;
                 if (!isAvailable) return null;
@@ -723,7 +1069,7 @@ export default function BotBacktest({ bot }: { bot: BotData }) {
                         : "text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100"
                     }`}
                   >
-                    ПЕРИОД: {p === 60 ? "60 ДНЕЙ" : "365 ДНЕЙ"}
+                    ПЕРИОД: {p} ДНЕЙ
                   </button>
                 );
               })}
@@ -1219,7 +1565,7 @@ export default function BotBacktest({ bot }: { bot: BotData }) {
           </div>
 
           <a
-            href="https://t.me/coinsoft"
+            href={contacts.telegram}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold px-6 py-3 text-xs sm:text-sm shadow-md transition-all shrink-0 w-full sm:w-auto"

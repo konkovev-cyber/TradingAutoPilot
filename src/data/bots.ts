@@ -250,6 +250,76 @@ export function generateBacktestPoints(
 }
 
 export function getDefaultBacktests(slug: string): BotBacktestPeriod[] {
+  if (slug === "synchrospot" || slug === "synchro-spot") {
+    return [
+      {
+        period: "50_60",
+        label: "$50 · 60 дн.",
+        roi: "+67.20%",
+        roiValue: 67.2,
+        winRate: "100%",
+        maxDrawdown: "18.50 USDT",
+        profitFactor: "—",
+        tradesCount: 21,
+        points: generateBacktestPoints(60, 67.2),
+      },
+      {
+        period: "100_60",
+        label: "$100 · 60 дн.",
+        roi: "+66.96%",
+        roiValue: 66.96,
+        winRate: "100%",
+        maxDrawdown: "36.99 USDT",
+        profitFactor: "—",
+        tradesCount: 21,
+        points: generateBacktestPoints(60, 66.96),
+      },
+      {
+        period: "300_60",
+        label: "$300 · 60 дн.",
+        roi: "+27.21%",
+        roiValue: 27.21,
+        winRate: "100%",
+        maxDrawdown: "61.42 USDT",
+        profitFactor: "—",
+        tradesCount: 67,
+        points: generateBacktestPoints(60, 27.21),
+      },
+      {
+        period: "300_90",
+        label: "$300 · 90 дн.",
+        roi: "+31.32%",
+        roiValue: 31.32,
+        winRate: "100%",
+        maxDrawdown: "76.00 USDT",
+        profitFactor: "—",
+        tradesCount: 46,
+        points: generateBacktestPoints(90, 31.32),
+      },
+      {
+        period: "400_90",
+        label: "$400 · 90 дн.",
+        roi: "+31.22%",
+        roiValue: 31.22,
+        winRate: "100%",
+        maxDrawdown: "101.45 USDT",
+        profitFactor: "—",
+        tradesCount: 46,
+        points: generateBacktestPoints(90, 31.22),
+      },
+      {
+        period: "1000_60",
+        label: "$1000 · 60 дн.",
+        roi: "+24.47%",
+        roiValue: 24.47,
+        winRate: "100%",
+        maxDrawdown: "149.53 USDT",
+        profitFactor: "—",
+        tradesCount: 64,
+        points: generateBacktestPoints(60, 24.47),
+      },
+    ];
+  }
   if (slug === "synchrobot") {
     return [
       {

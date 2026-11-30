@@ -214,7 +214,7 @@ export default function BotDetailPage() {
                           {c("botDetail", "income", t("botDetail.income"))}
                         </span>
                       </div>
-                      {(bot.slug === "synchrobot" || bot.slug === "synchro-bot") ? (
+                      {(bot.slug === "synchrobot" || bot.slug === "synchro-bot" || bot.slug === "synchrospot" || bot.slug === "synchro-spot") ? (
                         <a
                           href="#bot-backtests"
                           className="text-xs font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors inline-flex items-center gap-1"
@@ -297,7 +297,7 @@ export default function BotDetailPage() {
                       </a>
                     )}
 
-                    {(bot.slug === "synchrobot" || bot.slug === "synchro-bot") ? (
+                    {(bot.slug === "synchrobot" || bot.slug === "synchro-bot" || bot.slug === "synchrospot" || bot.slug === "synchro-spot") ? (
                       <a
                         href="#bot-backtests"
                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] px-3.5 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all shadow-sm"
@@ -464,8 +464,8 @@ export default function BotDetailPage() {
               {/* 5. ВИДЕООБЗОР */}
               <BotVideo bot={bot} />
 
-              {/* 6. БЭКТЕСТЫ И ДИНАМИКА ДЕПОЗИТА (только для SynchroTrade Bot) */}
-              {(bot.slug === "synchrobot" || bot.slug === "synchro-bot") && (
+              {/* 6. БЭКТЕСТЫ И ДИНАМИКА ДЕПОЗИТА (для SynchroTrade Bot и SynchroSpot Bot) */}
+              {(bot.slug === "synchrobot" || bot.slug === "synchro-bot" || bot.slug === "synchrospot" || bot.slug === "synchro-spot") && (
                 <BotBacktest bot={bot} />
               )}
 
