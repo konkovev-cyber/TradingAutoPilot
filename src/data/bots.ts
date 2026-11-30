@@ -476,6 +476,8 @@ export const bots: BotData[] = [
       { period: "30 дней", value: "+24.10 USDT" },
       { period: "Всё время", value: "+31.70 USDT" },
     ],
+    videoUrl: "https://www.youtube.com/watch?v=YJ7-m4Zpxlc",
+    videoTitle: "SynchroSpot Bot — обзор спотовой стратегии, 5 фильтров и торговля без плеча",
     risk: "Минимальный: только спот без плеча и ликвидаций, защита от обвала BTC и «падающих ножей», режим карантина вместо фиксации убытка",
     pairs: "BTC, ETH, SOL, XRP, BNB и любые другие ликвидные спотовые пары к USDT на биржах Bybit, BingX и OKX",
     color: "#00D2FF",

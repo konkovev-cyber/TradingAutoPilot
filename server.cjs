@@ -259,6 +259,8 @@ async function initDb(attempt = 1) {
             badge: 'ТОЛЬКО СПОТ · БЕЗ ПЛЕЧА',
             market: 'Крипта · Спот',
             strategy: 'Спот-алгоритм: 5 фильтров + трейлинг',
+            video_url: 'https://www.youtube.com/watch?v=YJ7-m4Zpxlc',
+            video_title: 'SynchroSpot Bot — обзор спотовой стратегии, 5 фильтров и торговля без плеча',
             risk: 'Минимальный: только спот на свои USDT без плеча и ликвидаций, защита от падения BTC и режим Карантина',
             pairs: 'SOL/USDT, ETH/USDT, AVAX/USDT, LINK/USDT, ARB/USDT, TON/USDT и десятки пар. Доступны пресеты и ручная настройка каждой монеты',
             color: '#00D2FF',
@@ -344,10 +346,10 @@ async function initDb(attempt = 1) {
 
         for (const b of defaultBots) {
           await client.query(`
-            INSERT INTO bots (id, slug, name, slogan, short_desc, full_desc, badge, market, strategy, risk, pairs, color, image_url, avatar_url, avatar_dark_url, difficulty, difficulty_tone, features, returns, how_it_works, example_trade, capabilities, i18n, position, suitable_for, exchanges)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
+            INSERT INTO bots (id, slug, name, slogan, short_desc, full_desc, badge, market, strategy, risk, pairs, color, image_url, avatar_url, avatar_dark_url, video_url, video_title, difficulty, difficulty_tone, features, returns, how_it_works, example_trade, capabilities, i18n, position, suitable_for, exchanges)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)
             ON CONFLICT (id) DO NOTHING;
-          `, [b.id, b.slug, b.name, b.slogan, b.short_desc, b.full_desc, b.badge, b.market, b.strategy, b.risk, b.pairs, b.color, b.image_url, b.avatar_url ?? null, b.avatar_dark_url ?? null, b.difficulty, b.difficulty_tone, b.features, b.returns, b.how_it_works, b.example_trade, b.capabilities ?? null, b.i18n, b.position, b.suitable_for ?? null, b.exchanges ?? null]);
+          `, [b.id, b.slug, b.name, b.slogan, b.short_desc, b.full_desc, b.badge, b.market, b.strategy, b.risk, b.pairs, b.color, b.image_url, b.avatar_url ?? null, b.avatar_dark_url ?? null, b.video_url ?? null, b.video_title ?? null, b.difficulty, b.difficulty_tone, b.features, b.returns, b.how_it_works, b.example_trade, b.capabilities ?? null, b.i18n, b.position, b.suitable_for ?? null, b.exchanges ?? null]);
         }
         console.log('[DB] Default bots seeded.');
       }
@@ -431,6 +433,15 @@ async function initDb(attempt = 1) {
           ]);
           console.log('[DB] Migrated megagrid-ai -> synchrospot.');
         }
+        await client.query(`
+          UPDATE bots
+          SET video_url = $1, video_title = $2
+          WHERE (id = 'synchrospot' OR slug = 'synchrospot')
+            AND (video_url IS NULL OR video_url = '');
+        `, [
+          'https://www.youtube.com/watch?v=YJ7-m4Zpxlc',
+          'SynchroSpot Bot — обзор спотовой стратегии, 5 фильтров и торговля без плеча',
+        ]);
       } catch (migErr) {
         console.warn('[DB] Migration synchrospot note:', migErr.message);
       }
