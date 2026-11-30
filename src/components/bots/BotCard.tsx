@@ -7,6 +7,8 @@ import type { BotData } from "@/data/bots";
 const iconMap: Record<string, LucideIcon> = {
   synchrobot: Gauge,
   "synchro-bot": Gauge,
+  synchrospot: Gauge,
+  "synchro-spot": Gauge,
   cryptosuperstock: Gauge,
   "megagrid-ai": TrendingUp,
   smartix: TrendingUp,
@@ -21,8 +23,9 @@ function difficultyStyle(tone?: string) {
 export function BotAvatar({ bot, size = 48, className = "" }: { bot: BotData; size?: number; className?: string }) {
   const Icon = iconMap[bot.slug] || TrendingUp;
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot";
-  const avatarLight = bot.avatarUrl || (isSynchro ? "/synchro-hero-light.jpg" : undefined);
-  const avatarDark = bot.avatarDarkUrl || (isSynchro ? "/synchro-hero-dark.jpg" : undefined);
+  const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot";
+  const avatarLight = bot.avatarUrl || (isSynchro ? "/synchro-hero-light.jpg" : isSynchroSpot ? "/synchrospot-hero-light.jpg" : undefined);
+  const avatarDark = bot.avatarDarkUrl || (isSynchro ? "/synchro-hero-dark.jpg" : isSynchroSpot ? "/synchrospot-hero-dark.jpg" : undefined);
 
   if (avatarLight || avatarDark) {
     return (

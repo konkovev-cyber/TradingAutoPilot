@@ -250,26 +250,71 @@ async function initDb(attempt = 1) {
             position: 1,
           },
           {
-            id: 'megagrid-ai',
-            slug: 'megagrid-ai',
-            name: 'MEGAGRID-AI',
-            slogan: 'Высокочастотная сеточная стратегия — сотни сделок в день на автомате',
-            short_desc: 'Не обычный grid-бот. Послотная независимая модель вместо усреднения: математическая точность, ИИ сам подбирает пары и параметры.',
-            full_desc: 'MEGAGRID не использует стандартную идею усреднения позиции, как большинство простых грид-ботов. Вместо этого применяется послотовая независимая модель: каждый лот — отдельная сделка со своими параметрами.',
-            badge: 'ХИТ продаж',
-            market: 'Крипта',
-            strategy: 'Послотная сетка с ИИ',
-            risk: 'Высокая частота сделок: важна настройка риска на лот',
-            pairs: 'Топ-50 пар по объёму, подбор через ИИ',
-            color: '#FF4D6A',
-            image_url: null,
-            difficulty: 'Для продвинутых',
-            difficulty_tone: 'advanced',
-            features: JSON.stringify(['Высокочастотная сетка: сотни сделок в день на автомате', 'Послотная независимая модель — без усреднения', 'Математическая точность и предсказуемость', 'ИИ автоматически подбирает пары и параметры', 'Адаптация параметров под волатильность']),
-            returns: JSON.stringify([{ period: '30 дней', value: '+9.1%' }, { period: '90 дней', value: '+27.6%' }, { period: '365 дней', value: '+96.4%' }]),
-            how_it_works: JSON.stringify([{ title: 'ИИ подбирает пары', desc: 'Модули ИИ автоматически выбирают торгуемые пары и параметры' }, { title: 'Послотная модель', desc: 'Каждый лот независим — математическая точность вместо усреднения' }, { title: 'Сотни сделок в день', desc: 'Робот совершает сотни сделок в день без вашего участия' }]),
-            example_trade: JSON.stringify([{ title: 'Отбор пар', desc: 'ИИ выбирает торгуемые пары и параметры под текущий рынок' }, { title: 'Слоты сетки', desc: 'Робот открывает независимые слоты — каждый лот отдельная сделка' }, { title: 'TP и SL', desc: 'Для каждого слота выставляются свои тейк-профит и стоп-лосс' }, { title: 'Мониторинг', desc: 'Слоты закрываются по своим условиям, робот открывает новые' }]),
-            i18n: JSON.stringify({ en: { name: 'MEGAGRID-AI', slogan: 'High-frequency grid strategy — hundreds of trades a day on autopilot', badge: 'Best seller', market: 'Crypto', strategy: 'Slot grid with AI', risk: 'High trade frequency: per-slot risk settings matter', pairs: 'Top-50 pairs by volume, selected by AI' } }),
+            id: 'synchrospot',
+            slug: 'synchrospot',
+            name: 'SynchroSpot Bot',
+            slogan: 'Безопасная спотовая торговля криптовалютой по 5 фильтрам подряд',
+            short_desc: 'Автоматический Telegram-робот для бирж Bybit, OKX и BingX. Торгует строго на спотовом рынке за USDT на ваши средства: без кредитного плеча, шортов и ликвидаций.',
+            full_desc: 'SynchroSpot Bot — это интеллектуальный автоматический торговый робот в Telegram для спотовых рынков бирж Bybit, OKX и BingX.\n\nРобот создан для тех, кто хочет безопасно и прибыльно торговать криптовалютой без рутины и круглосуточного мониторинга графиков. Торговля ведётся строго на спотовом рынке: вы покупаете реальные монеты за USDT на свои деньги. Здесь нет кредитного плеча, коротких позиций (Short) и риска ликвидации — худший сценарий не потеря депозита, а монета на вашем балансе, которая ожидает возврата цены.\n\nРобот каждые несколько секунд сканирует рынок, проводит многофакторный анализ по 5 фильтрам подряд (RSI, MACD, Bollinger, свечной анализ, спред и объёмы) и покупает актив только при подтверждённом отскоке. Выход из сделки осуществляется строго в чистый плюс с учётом всех биржевых комиссий, а встроенный трейлинг ведёт растущую позицию до максимального пика.\n\nВсе настройки, уведомления с графиками сделок, статистика и журнал работы доступны прямо в Telegram-чате. Сервер работает круглосуточно 24/7.',
+            badge: 'ТОЛЬКО СПОТ · БЕЗ ПЛЕЧА',
+            market: 'Крипта · Спот',
+            strategy: 'Спот-алгоритм: 5 фильтров + трейлинг',
+            risk: 'Минимальный: только спот на свои USDT без плеча и ликвидаций, защита от падения BTC и режим Карантина',
+            pairs: 'SOL/USDT, ETH/USDT, AVAX/USDT, LINK/USDT, ARB/USDT, TON/USDT и десятки пар. Доступны пресеты и ручная настройка каждой монеты',
+            color: '#00D2FF',
+            image_url: '/synchrospot-bot.jpg',
+            avatar_url: '/synchrospot-hero-light.jpg',
+            avatar_dark_url: '/synchrospot-hero-dark.jpg',
+            difficulty: 'Для новичков и профи',
+            difficulty_tone: 'starter',
+            suitable_for: 'хочет безопасно зарабатывать на споте без плеча, рисков ликвидации и круглосуточного сидения у графиков',
+            exchanges: 'BYBIT, BINGX, OKX',
+            features: JSON.stringify([
+              'Только спот за свои USDT — без кредитного плеча и риска ликвидации',
+              'Многофакторный вход по 5 фильтрам подряд (RSI, MACD, Bollinger, свечи, спред)',
+              'Выход строго в чистый плюс с учётом комиссий биржи + умный трейлинг к пику',
+              'Безопасное ступенчатое усреднение и защита «Карантин» при глубокой просадке',
+              'Не трогает ваши личные монеты, которые уже были на аккаунте до запуска',
+              '3 готовых режима (Осторожный, Сбалансированный, Активный) и тесты на Demo-счетах',
+            ]),
+            returns: JSON.stringify([
+              { period: '30 дней (89% вин)', value: '+24.10 USDT' },
+              { period: '7 дней', value: '+8.40 USDT' },
+              { period: 'Всего (82 сделки)', value: '+31.70 USDT' },
+            ]),
+            how_it_works: JSON.stringify([
+              { title: 'Многофакторный анализ', desc: 'Круглосуточно проверяет рынок по 5 фильтрам подряд: RSI, MACD, Bollinger, свечи, спред и объёмы' },
+              { title: 'Вход строго на споте', desc: 'Покупает актив за USDT на свои средства без плеча, шортов и риска ликвидации' },
+              { title: 'Ступенчатое усреднение', desc: 'При просадке безопасно докупает по шагу (до 2 раз) для снижения средней цены входа' },
+              { title: 'Трейлинг-выход в плюс', desc: 'Отслеживает отскок и закрывает сделку строго в чистый плюс после комиссий на пике роста' },
+              { title: 'Telegram-отчёт с графиком', desc: 'Мгновенно присылает карточку сделки, PnL и график входа-выхода прямо в ваш чат' },
+            ]),
+            example_trade: JSON.stringify([
+              { title: 'Поиск отскока по 5 фильтрам', desc: 'SOL/USDT снижается, 5 индикаторов подтверждают перепроданность и готовность к росту' },
+              { title: 'Покупка за USDT на споте', desc: 'Бот покупает SOL без плеча. Ваши личные монеты на балансе остаются нетронутыми' },
+              { title: 'Усреднение и сопровождение', desc: 'При кратковременном снижении срабатывает плановая докупка, снижая точку безубытка' },
+              { title: 'Трейлинг-фиксация прибыли', desc: 'Цена разворачивается вверх, трейлинг ведёт позицию к максимуму и продаёт в чистый плюс' },
+            ]),
+            capabilities: JSON.stringify([
+              { title: '3 биржи и до 5 аккаунтов', desc: 'Bybit, OKX, BingX. До 5 аккаунтов одновременно: demo и реальные' },
+              { title: 'Гибкий выбор монет', desc: 'Списком или вручную с индивидуальной настройкой каждой пары' },
+              { title: 'Закрытие в 1 клик', desc: 'Мгновенное закрытие позиции по любой монете одной кнопкой' },
+              { title: 'Статистика и журнал', desc: 'Открытые позиции, история сделок, PnL и «живой» журнал работы' },
+              { title: 'Надёжные уведомления', desc: 'Отчёты в Telegram не теряются даже при временном обрыве связи' },
+            ]),
+            i18n: JSON.stringify({
+              en: {
+                name: 'SynchroSpot Bot',
+                slogan: 'Safe spot crypto trading using 5 sequential market filters',
+                badge: 'SPOT ONLY · NO LEVERAGE',
+                market: 'Crypto · Spot',
+                strategy: 'Spot algorithm: 5 filters + trailing',
+                risk: 'Minimal: spot only with your own USDT, no leverage or liquidation, BTC crash pause & Quarantine mode',
+                pairs: 'SOL/USDT, ETH/USDT, AVAX/USDT, LINK/USDT, ARB/USDT, TON/USDT & dozens of pairs',
+                suitable_for: 'want to earn safely on spot markets without leverage, liquidation risk, or 24/7 chart watching',
+                exchanges: 'BYBIT, BINGX, OKX',
+              },
+            }),
             position: 2,
           },
           {
@@ -299,12 +344,95 @@ async function initDb(attempt = 1) {
 
         for (const b of defaultBots) {
           await client.query(`
-            INSERT INTO bots (id, slug, name, slogan, short_desc, full_desc, badge, market, strategy, risk, pairs, color, image_url, difficulty, difficulty_tone, features, returns, how_it_works, example_trade, i18n, position, suitable_for, exchanges)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
+            INSERT INTO bots (id, slug, name, slogan, short_desc, full_desc, badge, market, strategy, risk, pairs, color, image_url, avatar_url, avatar_dark_url, difficulty, difficulty_tone, features, returns, how_it_works, example_trade, capabilities, i18n, position, suitable_for, exchanges)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
             ON CONFLICT (id) DO NOTHING;
-          `, [b.id, b.slug, b.name, b.slogan, b.short_desc, b.full_desc, b.badge, b.market, b.strategy, b.risk, b.pairs, b.color, b.image_url, b.difficulty, b.difficulty_tone, b.features, b.returns, b.how_it_works, b.example_trade, b.i18n, b.position, b.suitable_for ?? null, b.exchanges ?? null]);
+          `, [b.id, b.slug, b.name, b.slogan, b.short_desc, b.full_desc, b.badge, b.market, b.strategy, b.risk, b.pairs, b.color, b.image_url, b.avatar_url ?? null, b.avatar_dark_url ?? null, b.difficulty, b.difficulty_tone, b.features, b.returns, b.how_it_works, b.example_trade, b.capabilities ?? null, b.i18n, b.position, b.suitable_for ?? null, b.exchanges ?? null]);
         }
         console.log('[DB] Default bots seeded.');
+      }
+
+      // Migration: replace legacy megagrid-ai with SynchroSpot Bot if synchrospot is not yet present
+      try {
+        await client.query(`DELETE FROM bots WHERE id = 'megagrid-ai' OR slug = 'megagrid-ai'`);
+        const spotExists = await client.query(`SELECT 1 FROM bots WHERE id = 'synchrospot' OR slug = 'synchrospot'`);
+        if (spotExists.rowCount === 0) {
+          await client.query(`
+            INSERT INTO bots (id, slug, name, slogan, short_desc, full_desc, badge, market, strategy, risk, pairs, color, image_url, avatar_url, avatar_dark_url, difficulty, difficulty_tone, features, returns, how_it_works, example_trade, capabilities, i18n, position, suitable_for, exchanges)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
+            ON CONFLICT (id) DO NOTHING;
+          `, [
+            'synchrospot',
+            'synchrospot',
+            'SynchroSpot Bot',
+            'Безопасная спотовая торговля криптовалютой по 5 фильтрам подряд',
+            'Автоматический Telegram-робот для бирж Bybit, OKX и BingX. Торгует строго на спотовом рынке за USDT на ваши средства: без кредитного плеча, шортов и ликвидаций.',
+            'SynchroSpot Bot — это интеллектуальный автоматический торговый робот в Telegram для спотовых рынков бирж Bybit, OKX и BingX.\n\nРобот создан для тех, кто хочет безопасно и прибыльно торговать криптовалютой без рутины и круглосуточного мониторинга графиков. Торговля ведётся строго на спотовом рынке: вы покупаете реальные монеты за USDT на свои деньги. Здесь нет кредитного плеча, коротких позиций (Short) и риска ликвидации — худший сценарий не потеря депозита, а монета на вашем балансе, которая ожидает возврата цены.\n\nРобот каждые несколько секунд сканирует рынок, проводит многофакторный анализ по 5 фильтрам подряд (RSI, MACD, Bollinger, свечной анализ, спред и объёмы) и покупает актив только при подтверждённом отскоке. Выход из сделки осуществляется строго в чистый плюс с учётом всех биржевых комиссий, а встроенный трейлинг ведёт растущую позицию до максимального пика.\n\nВсе настройки, уведомления с графиками сделок, статистика и журнал работы доступны прямо в Telegram-чате. Сервер работает круглосуточно 24/7.',
+            'ТОЛЬКО СПОТ · БЕЗ ПЛЕЧА',
+            'Крипта · Спот',
+            'Спот-алгоритм: 5 фильтров + трейлинг',
+            'Минимальный: только спот на свои USDT без плеча и ликвидаций, защита от падения BTC и режим Карантина',
+            'SOL/USDT, ETH/USDT, AVAX/USDT, LINK/USDT, ARB/USDT, TON/USDT и десятки пар. Доступны пресеты и ручная настройка каждой монеты',
+            '#00D2FF',
+            '/synchrospot-bot.jpg',
+            '/synchrospot-hero-light.jpg',
+            '/synchrospot-hero-dark.jpg',
+            'Для новичков и профи',
+            'starter',
+            JSON.stringify([
+              'Только спот за свои USDT — без кредитного плеча и риска ликвидации',
+              'Многофакторный вход по 5 фильтрам подряд (RSI, MACD, Bollinger, свечи, спред)',
+              'Выход строго в чистый плюс с учётом комиссий биржи + умный трейлинг к пику',
+              'Безопасное ступенчатое усреднение и защита «Карантин» при глубокой просадке',
+              'Не трогает ваши личные монеты, которые уже были на аккаунте до запуска',
+              '3 готовых режима (Осторожный, Сбалансированный, Активный) и тесты на Demo-счетах',
+            ]),
+            JSON.stringify([
+              { period: '30 дней (89% вин)', value: '+24.10 USDT' },
+              { period: '7 дней', value: '+8.40 USDT' },
+              { period: 'Всего (82 сделки)', value: '+31.70 USDT' },
+            ]),
+            JSON.stringify([
+              { title: 'Многофакторный анализ', desc: 'Круглосуточно проверяет рынок по 5 фильтрам подряд: RSI, MACD, Bollinger, свечи, спред и объёмы' },
+              { title: 'Вход строго на споте', desc: 'Покупает актив за USDT на свои средства без плеча, шортов и риска ликвидации' },
+              { title: 'Ступенчатое усреднение', desc: 'При просадке безопасно докупает по шагу (до 2 раз) для снижения средней цены входа' },
+              { title: 'Трейлинг-выход в плюс', desc: 'Отслеживает отскок и закрывает сделку строго в чистый плюс после комиссий на пике роста' },
+              { title: 'Telegram-отчёт с графиком', desc: 'Мгновенно присылает карточку сделки, PnL и график входа-выхода прямо в ваш чат' },
+            ]),
+            JSON.stringify([
+              { title: 'Поиск отскока по 5 фильтрам', desc: 'SOL/USDT снижается, 5 индикаторов подтверждают перепроданность и готовность к росту' },
+              { title: 'Покупка за USDT на споте', desc: 'Бот покупает SOL без плеча. Ваши личные монеты на балансе остаются нетронутыми' },
+              { title: 'Усреднение и сопровождение', desc: 'При кратковременном снижении срабатывает плановая докупка, снижая точку безубытка' },
+              { title: 'Трейлинг-фиксация прибыли', desc: 'Цена разворачивается вверх, трейлинг ведёт позицию к максимуму и продаёт в чистый плюс' },
+            ]),
+            JSON.stringify([
+              { title: '3 биржи и до 5 аккаунтов', desc: 'Bybit, OKX, BingX. До 5 аккаунтов одновременно: demo и реальные' },
+              { title: 'Гибкий выбор монет', desc: 'Списком или вручную с индивидуальной настройкой каждой пары' },
+              { title: 'Закрытие в 1 клик', desc: 'Мгновенное закрытие позиции по любой монете одной кнопкой' },
+              { title: 'Статистика и журнал', desc: 'Открытые позиции, история сделок, PnL и «живой» журнал работы' },
+              { title: 'Надёжные уведомления', desc: 'Отчёты в Telegram не теряются даже при временном обрыве связи' },
+            ]),
+            JSON.stringify({
+              en: {
+                name: 'SynchroSpot Bot',
+                slogan: 'Safe spot crypto trading using 5 sequential market filters',
+                badge: 'SPOT ONLY · NO LEVERAGE',
+                market: 'Crypto · Spot',
+                strategy: 'Spot algorithm: 5 filters + trailing',
+                risk: 'Minimal: spot only with your own USDT, no leverage or liquidation, BTC crash pause & Quarantine mode',
+                pairs: 'SOL/USDT, ETH/USDT, AVAX/USDT, LINK/USDT, ARB/USDT, TON/USDT & dozens of pairs',
+                suitable_for: 'want to earn safely on spot markets without leverage, liquidation risk, or 24/7 chart watching',
+                exchanges: 'BYBIT, BINGX, OKX',
+              },
+            }),
+            2,
+            'хочет безопасно зарабатывать на споте без плеча, рисков ликвидации и круглосуточного сидения у графиков',
+            'BYBIT, BINGX, OKX',
+          ]);
+          console.log('[DB] Migrated megagrid-ai -> synchrospot.');
+        }
+      } catch (migErr) {
+        console.warn('[DB] Migration synchrospot note:', migErr.message);
       }
 
       // Seed site_content if empty or missing default sections

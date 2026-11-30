@@ -7,8 +7,8 @@ import { botText, type BotData } from "@/data/bots";
 const CAPABILITY_CARDS = [
   {
     num: 1,
-    title: "3 биржи: Демо и Реальный",
-    desc: "Bybit, OKX, BingX. На каждой — 1 Демо и 1 Реальный аккаунт",
+    title: "3 биржи и до 5 аккаунтов",
+    desc: "Bybit, OKX, BingX. До 5 аккаунтов одновременно: demo и реальные",
     badgeBg: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-slate-950",
     border: "border-cyan-200 hover:border-cyan-400 dark:border-cyan-500/50 dark:hover:border-cyan-400",
     glow: "shadow-sm hover:shadow-cyan-100 dark:shadow-[0_0_24px_rgba(6,182,212,0.18)]",
@@ -81,18 +81,21 @@ export default function BotCapabilities({ bot }: { bot: BotData }) {
   const { lang } = useI18n();
   const b = botText(bot, lang);
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot";
+  const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot";
 
-  if (!isSynchro) return null;
+  if (!isSynchro && !isSynchroSpot && (!bot.capabilities || bot.capabilities.length === 0)) return null;
+
+  const sourceCards = (bot.capabilities && bot.capabilities.length > 0)
+    ? bot.capabilities
+    : (b.capabilities && b.capabilities.length > 0 ? b.capabilities : CAPABILITY_CARDS);
 
   // Use dynamic capabilities from admin panel if available, else fallback
-  const cards = (bot.capabilities && bot.capabilities.length > 0)
-    ? bot.capabilities.map((c, i) => ({
-        ...CAPABILITY_CARDS[i % CAPABILITY_CARDS.length],
-        num: i + 1,
-        title: c.title,
-        desc: c.desc,
-      }))
-    : CAPABILITY_CARDS;
+  const cards = sourceCards.map((c, i) => ({
+    ...CAPABILITY_CARDS[i % CAPABILITY_CARDS.length],
+    num: i + 1,
+    title: c.title,
+    desc: c.desc,
+  }));
 
   return (
     <div className="space-y-4">

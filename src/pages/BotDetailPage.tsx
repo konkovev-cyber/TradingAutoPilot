@@ -9,6 +9,7 @@ import { BotAvatar } from "@/components/bots/BotCard";
 import BotStrategySteps from "@/components/bots/BotStrategySteps";
 import BotCapabilities from "@/components/bots/BotCapabilities";
 import BotTradeExample from "@/components/bots/BotTradeExample";
+import BotTelegramSimulator from "@/components/bots/BotTelegramSimulator";
 import BotVideo from "@/components/bots/BotVideo";
 import BotBacktest from "@/components/bots/BotBacktest";
 import FAQ from "@/components/FAQ";
@@ -24,7 +25,7 @@ export default function BotDetailPage() {
   const c = useContent();
   const contacts = useContacts();
   const bots = useBots();
-  const bot = bots.find((b) => b.slug === slug || ((slug === "cryptosuperstock" || slug === "synchro-bot") && b.slug === "synchrobot")) ?? null;
+  const bot = bots.find((b) => b.slug === slug || ((slug === "cryptosuperstock" || slug === "synchro-bot") && b.slug === "synchrobot") || (slug === "synchro-spot" && b.slug === "synchrospot")) ?? null;
   const [copied, setCopied] = useState(false);
 
   const isTouch = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
@@ -162,7 +163,7 @@ export default function BotDetailPage() {
                       )}
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
                         <Activity size={12} className="text-emerald-600 dark:text-emerald-400" />
-                        Фьючерсы & Спот
+                        {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "Только Спот" : "Фьючерсы & Спот"}
                       </span>
                       {bot.inDevelopment && (
                         <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-400/60 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
@@ -211,12 +212,21 @@ export default function BotDetailPage() {
                           {c("botDetail", "income", t("botDetail.income"))}
                         </span>
                       </div>
-                      <a
-                        href="#bot-backtests"
-                        className="text-xs font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors inline-flex items-center gap-1"
-                      >
-                        График и бэктесты →
-                      </a>
+                      {(bot.slug === "synchrobot" || bot.slug === "synchro-bot") ? (
+                        <a
+                          href="#bot-backtests"
+                          className="text-xs font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors inline-flex items-center gap-1"
+                        >
+                          График и бэктесты →
+                        </a>
+                      ) : (
+                        <a
+                          href="#telegram-demo"
+                          className="text-xs font-semibold text-cyan-600 hover:text-cyan-500 dark:text-cyan-400 dark:hover:text-cyan-300 transition-colors inline-flex items-center gap-1"
+                        >
+                          Демо Telegram-бота →
+                        </a>
+                      )}
                     </div>
 
                     {/* 3 ячейки доходности в едином стиле */}
@@ -285,13 +295,23 @@ export default function BotDetailPage() {
                       </a>
                     )}
 
-                    <a
-                      href="#bot-backtests"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] px-3.5 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all shadow-sm"
-                    >
-                      <span>📊</span>
-                      <span>Бэктесты</span>
-                    </a>
+                    {(bot.slug === "synchrobot" || bot.slug === "synchro-bot") ? (
+                      <a
+                        href="#bot-backtests"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] px-3.5 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all shadow-sm"
+                      >
+                        <span>📊</span>
+                        <span>Бэктесты</span>
+                      </a>
+                    ) : (
+                      <a
+                        href="#telegram-demo"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] px-3.5 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all shadow-sm"
+                      >
+                        <span>📱</span>
+                        <span>Демо в Telegram</span>
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -330,15 +350,21 @@ export default function BotDetailPage() {
                     <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.06] text-center">
                       <div className="rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] p-2 transition-colors duration-300">
                         <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Направление</div>
-                        <div className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">LONG & SHORT</div>
+                        <div className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                          {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "ТОЛЬКО СПОТ" : "LONG & SHORT"}
+                        </div>
                       </div>
                       <div className="rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] p-2 transition-colors duration-300">
                         <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Анализ</div>
-                        <div className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">Объемы и тренд</div>
+                        <div className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">
+                          {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "5 фильтров + AI" : "Объемы и тренд"}
+                        </div>
                       </div>
                       <div className="rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] p-2 transition-colors duration-300">
                         <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Риск-контроль</div>
-                        <div className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">Stop-Loss / TP</div>
+                        <div className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                          {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "Без плеча и SL" : "Stop-Loss / TP"}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -412,7 +438,7 @@ export default function BotDetailPage() {
               {botText(bot, lang).howItWorks.length > 0 && (
                 <div>
                   <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-4">
-                    {bot.slug === "synchrobot"
+                    {bot.slug === "synchrobot" || bot.slug === "synchrospot" || bot.slug === "synchro-spot"
                       ? "Что делает робот:"
                       : c("botDetail", "howEarn", t("botDetail.howEarn"))}
                   </h3>
@@ -428,11 +454,18 @@ export default function BotDetailPage() {
                 <BotTradeExample bot={bot} />
               </div>
 
+              {/* 4.1 ИНТЕРАКТИВНОЕ ДЕМО TELEGRAM-БОТА */}
+              <div id="telegram-demo">
+                <BotTelegramSimulator bot={bot} />
+              </div>
+
               {/* 5. ВИДЕООБЗОР */}
               <BotVideo bot={bot} />
 
-              {/* 6. БЭКТЕСТЫ И ДИНАМИКА ДЕПОЗИТА */}
-              <BotBacktest bot={bot} />
+              {/* 6. БЭКТЕСТЫ И ДИНАМИКА ДЕПОЗИТА (только для SynchroTrade Bot) */}
+              {(bot.slug === "synchrobot" || bot.slug === "synchro-bot") && (
+                <BotBacktest bot={bot} />
+              )}
 
               {/* 7. CTA КНОПКИ */}
               <div className="flex flex-col sm:flex-row gap-4 pt-4">

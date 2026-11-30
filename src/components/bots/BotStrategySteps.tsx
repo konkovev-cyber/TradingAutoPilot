@@ -96,9 +96,10 @@ export default function BotStrategySteps({ bot }: { bot: BotData }) {
   const b = botText(bot, lang);
 
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot";
+  const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot";
   const sourceSteps = (b.howItWorks && b.howItWorks.length > 0)
     ? b.howItWorks
-    : (isSynchro ? SYNCHRO_STEPS : []);
+    : (isSynchro || isSynchroSpot ? SYNCHRO_STEPS : []);
 
   const steps = sourceSteps.map((s, i) => ({
     ...SYNCHRO_STEPS[i % SYNCHRO_STEPS.length],
@@ -133,6 +134,32 @@ export default function BotStrategySteps({ bot }: { bot: BotData }) {
           <li className="flex items-start gap-2.5">
             <span className="text-slate-400 font-bold">•</span>
             <span>присылает вам в Telegram сообщения о каждом входе и выходе — с графиком.</span>
+          </li>
+        </ul>
+      )}
+
+      {/* Bullet points for SynchroSpot */}
+      {isSynchroSpot && (
+        <ul className="space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-300">
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>анализирует рынок каждые несколько секунд по 5 фильтрам подряд (RSI, MACD, Bollinger);</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>покупает монеты строго на споте за USDT — без кредитного плеча, шортов и ликвидаций;</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>не трогает ваши личные монеты и средства вне заданного бюджета;</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>сопровождает позицию, при просадке безопасно докупает и включает трейлинг к пику;</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>присылает в Telegram подробные отчёты о покупках, продажах и итогах дня — с графиком сделки.</span>
           </li>
         </ul>
       )}

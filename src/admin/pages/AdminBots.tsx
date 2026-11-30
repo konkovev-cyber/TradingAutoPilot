@@ -151,9 +151,9 @@ export default function AdminBots() {
         : [],
       capabilities: Array.isArray(bot.capabilities)
         ? bot.capabilities.map((s: Json) => ({ title: String(s?.title ?? ""), desc: String(s?.desc ?? "") }))
-        : (bot.slug === "synchrobot" || (bot as any).id === "synchrobot"
+        : ((bot.slug === "synchrobot" || (bot as any).id === "synchrobot" || bot.slug === "synchrospot" || (bot as any).id === "synchrospot")
             ? [
-                { title: "3 биржи: Демо и Реальный", desc: "Bybit, OKX, BingX. На каждой — 1 Демо и 1 Реальный аккаунт" },
+                { title: "3 биржи и до 5 аккаунтов", desc: "Bybit, OKX, BingX. До 5 аккаунтов одновременно: demo и реальные" },
                 { title: "Гибкий выбор монет", desc: "Списком или вручную с индивидуальной настройкой каждой пары" },
                 { title: "Закрытие в 1 клик", desc: "Мгновенное закрытие позиции по любой монете одной кнопкой" },
                 { title: "Статистика и журнал", desc: "Открытые позиции, история сделок, PnL и «живой» журнал работы" },

@@ -299,6 +299,7 @@ export function botText(bot: BotData, lang: Lang): BotData {
   }
 
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot" || (bot as any).id === "synchrobot";
+  const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot" || (bot as any).id === "synchrospot";
   const synchroRuDesc = "SynchroTrade Bot — это робот для автоматической торговли бессрочными USDT-фьючерсами на биржах Bybit, OKX и BingX. Робот имеет уникально разработанный алгоритм и удобный интерфейс настроек. Вы управляете им прямо в Telegram: нажимаете кнопки в чате с ботом. Ничего устанавливать на компьютер или телефон не нужно, робот торгует на сервере круглосуточно, даже когда Telegram закрыт. Робот в режиме реального времени отслеживает изменения объёмов по заданным торговым парам и выявляет потенциальные точки входа для открытий сделок в Long или Short и далее ведет каждую сделку. Весь торговый процесс полностью автономный.";
 
   let shortDesc = ov.shortDesc || bot.shortDesc || "";
@@ -313,16 +314,24 @@ export function botText(bot: BotData, lang: Lang): BotData {
   }
 
   const defaultCapabilities: BotStep[] = [
-    { title: "3 биржи: Демо и Реальный", desc: "Bybit, OKX, BingX. На каждой — 1 Демо и 1 Реальный аккаунт" },
+    { title: "3 биржи и до 5 аккаунтов", desc: "Bybit, OKX, BingX. До 5 аккаунтов одновременно: demo и реальные" },
     { title: "Гибкий выбор монет", desc: "Списком или вручную с индивидуальной настройкой каждой пары" },
     { title: "Закрытие в 1 клик", desc: "Мгновенное закрытие позиции по любой монете одной кнопкой" },
     { title: "Статистика и журнал", desc: "Открытые позиции, история сделок, PnL и «живой» журнал работы" },
     { title: "Надёжные уведомления", desc: "Отчёты в Telegram не теряются даже при временном обрыве связи" }
   ];
 
+  const defaultSpotCapabilities: BotStep[] = [
+    { title: "3 биржи: Демо и Реальный", desc: "Bybit, OKX, BingX. На Bybit и OKX доступны виртуальные Demo-счета для теста" },
+    { title: "Только спот, без плеча", desc: "Покупки за USDT на ваши средства. Нет ликвидаций, шортов и риска обнуления" },
+    { title: "Защита от обвалов", desc: "Пауза при падении BTC ≥2.5%, фильтр падающих ножей, защита от делистинга и сбоев" },
+    { title: "Режим «Карантин»", desc: "Глубоко упавшая монета не продаётся в минус: освобождает слот и ждёт возврата в плюс" },
+    { title: "3 готовых режима", desc: "«Осторожный», «Сбалансированный» и «Активный» — переключение в Telegram в 1 клик" }
+  ];
+
   const botCapabilities = (bot.capabilities && bot.capabilities.length > 0)
     ? bot.capabilities
-    : (isSynchro ? defaultCapabilities : []);
+    : (isSynchro ? defaultCapabilities : (isSynchroSpot ? defaultSpotCapabilities : []));
 
   return {
     ...bot,
@@ -430,72 +439,84 @@ export const bots: BotData[] = [
     },
   },
   {
-    slug: "megagrid-ai",
-    market: "Крипта",
-    strategy: "Послотная сетка с ИИ",
-    name: "MEGAGRID-AI",
-    slogan: "Высокочастотная сеточная стратегия — сотни сделок в день на автомате",
-    shortDesc: "Не обычный grid-бот. Послотная независимая модель вместо усреднения: математическая точность, ИИ сам подбирает пары и параметры.",
-    fullDesc: "MEGAGRID не использует стандартную идею усреднения позиции, как большинство простых грид-ботов. Вместо этого применяется послотовая независимая модель: каждый лот — отдельная сделка со своими параметрами, что обеспечивает математическую точность и предсказуемость. Модули искусственного интеллекта автоматически подбирают торгуемые пары и параметры под текущий рынок.",
-    badge: "",
+    slug: "synchrospot",
+    market: "Крипта · Спот",
+    strategy: "Спотовая торговля без плеча и ликвидаций",
+    name: "SynchroSpot Bot",
+    slogan: "Спотовый торговый робот в Telegram для бирж ByBit, BingX и OKX",
+    shortDesc: "SynchroSpot Bot — автоматический помощник для торговли на спотовом рынке криптовалют на биржах Bybit, OKX и BingX. Вы подключаете аккаунт биржи и задаёте правила, а робот сам находит момент для покупки и продаёт при чистой прибыли. Всё управление — кнопками в Telegram, без плеча и риска ликвидации.",
+    fullDesc: "SynchroSpot Bot — это интеллектуальный автоматический торговый робот в Telegram для спотовых рынков бирж Bybit, OKX и BingX.\n\nРобот создан для тех, кто хочет безопасно и прибыльно торговать криптовалютой без рутины и круглосуточного мониторинга графиков. Торговля ведётся строго на спотовом рынке: вы покупаете реальные монеты за USDT на свои деньги. Здесь нет кредитного плеча, коротких позиций (Short) и риска ликвидации — худший сценарий не потеря депозита, а монета на вашем балансе, которая ожидает возврата цены.\n\nРобот каждые несколько секунд сканирует рынок, проводит многофакторный анализ по 5 фильтрам подряд (RSI, MACD, Bollinger, свечной анализ, спред и объёмы) и покупает актив только при подтверждённом отскоке. Выход из сделки осуществляется строго в чистый плюс с учётом всех биржевых комиссий, а встроенный трейлинг ведёт растущую позицию до максимального пика.\n\nВсе настройки, уведомления с графиками сделок, статистика и журнал работы доступны прямо в Telegram-чате. Сервер работает круглосуточно 24/7.",
+    badge: "Только спот, без плеча · Управление в Telegram",
+    imageUrl: "/synchrospot-bot.jpg",
+    avatarUrl: "/synchrospot-hero-light.jpg",
+    avatarDarkUrl: "/synchrospot-hero-dark.jpg",
     howItWorks: [
-      { title: "ИИ подбирает пары", desc: "Модули ИИ автоматически выбирают торгуемые пары и параметры" },
-      { title: "Послотная модель", desc: "Каждый лот независим — математическая точность вместо усреднения" },
-      { title: "Сотни сделок в день", desc: "Робот совершает сотни сделок в день без вашего участия" },
+      { title: "Анализ рынка", desc: "Каждые несколько секунд сканирует свечи, тренд 1H/4H, RSI, MACD и Bollinger" },
+      { title: "5 проверок входа", desc: "Покупает только при подтверждённом отскоке, отсекая падающие ножи и пампы" },
+      { title: "Контроль бюджета", desc: "Входит строго на заданную сумму, не трогает чужие монеты и личный баланс" },
+      { title: "Докупки с шагом", desc: "При просадке усредняет позицию (до 2 раз) со снижением цели и средней цены" },
+      { title: "Трейлинг и плюс", desc: "Ведёт позицию выше цели и закрывает в чистый плюс при откате от пика" },
     ],
     exampleTrade: [
-      { title: "Отбор пар", desc: "ИИ выбирает торгуемые пары и параметры под текущий рынок" },
-      { title: "Слоты сетки", desc: "Робот открывает независимые слоты — каждый лот отдельная сделка" },
-      { title: "TP и SL", desc: "Для каждого слота выставляются свои тейк-профит и стоп-лосс" },
-      { title: "Мониторинг", desc: "Слоты закрываются по своим условиям, робот открывает новые" },
+      { title: "Сигнал и отскок", desc: "Бот фиксирует просадку монеты, зелёную свечу разворота и открывает позицию по рынку" },
+      { title: "Защита и цель", desc: "Сразу рассчитывается цель чистой прибыли (+1%) с учётом всех комиссий биржи" },
+      { title: "Сопровождение", desc: "При продолжении роста цель достигнута, но сделка не закрывается — включается трейлинг" },
+      { title: "Продажа на пике", desc: "Цена откатывается от максимума на 0.4%, робот фиксирует прибыль и шлёт отчёт в Telegram" },
     ],
     features: [
-      "Высокочастотная сетка: сотни сделок в день на автомате",
-      "Послотная независимая модель — без усреднения",
-      "Математическая точность и предсказуемость",
-      "ИИ автоматически подбирает пары и параметры",
-      "Адаптация параметров под волатильность",
+      "Только спот без плеча: нет риска ликвидации и принудительного закрытия",
+      "5 ступеней проверки входа: RSI, MACD, Bollinger, тренд 1H/4H и объёмы",
+      "Трейлинг-выход: продажа строго в чистый плюс на пике движения цены",
+      "Интеллектуальный режим «Карантин» вместо фиксации убытка",
+      "3 готовых режима в 1 клик: Осторожный, Сбалансированный, Активный",
+      "Управление через Telegram и отчёты с графиками по каждой сделке",
     ],
     returns: [
-      { period: "30 дней", value: "+9.1%" },
-      { period: "90 дней", value: "+27.6%" },
-      { period: "365 дней", value: "+96.4%" },
+      { period: "7 дней", value: "+8.40 USDT" },
+      { period: "30 дней", value: "+24.10 USDT" },
+      { period: "Всё время", value: "+31.70 USDT" },
     ],
-    backtests: getDefaultBacktests("megagrid-ai"),
-    risk: "Высокая частота сделок: важна настройка риска на лот",
-    pairs: "Топ-50 пар по объёму, подбор через ИИ",
-    color: "#FF4D6A",
-    colorDim: "rgba(255, 77, 106, 0.12)",
-    difficulty: "Для продвинутых",
-    difficultyTone: "advanced",
+    risk: "Минимальный: только спот без плеча и ликвидаций, защита от обвала BTC и «падающих ножей», режим карантина вместо фиксации убытка",
+    pairs: "BTC, ETH, SOL, XRP, BNB и любые другие ликвидные спотовые пары к USDT на биржах Bybit, BingX и OKX",
+    color: "#00D2FF",
+    colorDim: "rgba(0, 210, 255, 0.12)",
+    difficulty: "Для новичков и профи",
+    difficultyTone: "starter",
+    suitableFor: "хочет безопасно торговать криптовалютой на споте без риска ликвидации, кредитных плеч и с полным контролем из Telegram",
+    exchanges: "BYBIT, BINGX, OKX",
     i18n: {
       en: {
-        name: "MEGAGRID-AI",
-        slogan: "High-frequency grid strategy — hundreds of trades a day on autopilot",
-        shortDesc: "Not an ordinary grid bot. An independent slot model instead of averaging: mathematical precision, AI picks pairs and parameters itself.",
-        fullDesc: "MEGAGRID does not use the standard position-averaging idea found in most simple grid bots. Instead, it applies an independent slot model: each slot is a separate trade with its own parameters, providing mathematical precision and predictability. AI modules automatically select traded pairs and parameters for the current market.",
-        badge: "",
-        market: "Crypto",
-        strategy: "Slot grid with AI",
-        risk: "High trade frequency: per-slot risk settings matter",
-        pairs: "Top-50 pairs by volume, selected by AI",
+        name: "SynchroSpot Bot",
+        slogan: "Spot crypto trading bot in Telegram for Bybit, BingX and OKX",
+        shortDesc: "SynchroSpot Bot is an automated assistant for spot cryptocurrency trading on Bybit, OKX, and BingX. Connect your exchange account and set rules — the bot spots buy moments and sells strictly in net profit without leverage or liquidation risk.",
+        fullDesc: "SynchroSpot Bot is an intelligent automated crypto trading bot operated completely via Telegram for spot markets on Bybit, OKX, and BingX.\n\nBuilt for traders who seek steady crypto profits without manual chart monitoring. Trading operates strictly on the spot market with no leverage, no shorting, and zero liquidation risk. Real coins are purchased with USDT; your personal coins outside the set budget remain untouched.\n\nThe algorithm scans pairs every few seconds through a 5-filter verification pipeline (RSI, MACD, Bollinger, 1H/4H trend, spread, and volume), buying only upon confirmed bounces. Exits occur strictly in net profit after exchange fees, while an integrated trailing stop tracks price surges to maximize gains.",
+        badge: "Spot Only · No Leverage · Telegram Controlled",
+        market: "Crypto · Spot",
+        strategy: "Spot trading without leverage or liquidation",
+        risk: "Minimal: spot only, no leverage or liquidation, BTC drop protection, falling knife filter, quarantine mode",
+        pairs: "BTC, ETH, SOL, XRP, BNB and any liquid spot USDT pairs on Bybit, BingX and OKX",
+        suitableFor: "who want safe, automated spot crypto trading with zero liquidation risk and full Telegram management",
+        exchanges: "BYBIT, BINGX, OKX",
         features: [
-          "High-frequency grid: hundreds of trades a day on autopilot",
-          "Independent slot model — no averaging",
-          "Mathematical precision and predictability",
-          "AI automatically picks pairs and parameters",
-          "Parameters adapt to volatility",
+          "Spot only, zero leverage: no forced liquidation risks",
+          "5-stage entry verification: RSI, MACD, Bollinger, 1H/4H trend and volume",
+          "Trailing profit exit: sells in net profit at the peak of the move",
+          "Smart Quarantine mode instead of realizing losses",
+          "3 instant preset modes: Conservative, Balanced, Active",
+          "Complete Telegram control with rich chart notifications",
         ],
         howItWorks: [
-          { title: "AI picks pairs", desc: "AI modules automatically select traded pairs and parameters" },
-          { title: "Slot model", desc: "Each slot is independent — mathematical precision instead of averaging" },
-          { title: "Hundreds of trades a day", desc: "The bot makes hundreds of trades a day without your involvement" },
+          { title: "Market Analysis", desc: "Scans candles, 1H/4H trend, RSI, MACD, and Bollinger every few seconds" },
+          { title: "5 Entry Filters", desc: "Buys only on confirmed bounces, filtering out falling knives and sudden pumps" },
+          { title: "Budget Control", desc: "Allocates strictly within set budget; never touches external funds" },
+          { title: "Stepped Averaging", desc: "Safely averages position upon pullbacks (up to 2 times), lowering the profit target" },
+          { title: "Trailing Profit", desc: "Trails the rising price above the target and locks in net profit upon pullback" },
         ],
         exampleTrade: [
-          { title: "Pair selection", desc: "AI selects traded pairs and parameters for the current market" },
-          { title: "Grid slots", desc: "The bot opens independent slots — each slot is a separate trade" },
-          { title: "TP and SL", desc: "Each slot gets its own take-profit and stop-loss" },
-          { title: "Monitoring", desc: "Slots close by their own conditions while the bot opens new ones" },
+          { title: "Signal & Bounce", desc: "Detects dip with reversal green candle and executes market buy" },
+          { title: "Target & Protection", desc: "Sets net profit target (+1%) factoring all exchange commissions" },
+          { title: "Trailing Ride", desc: "As price rises above target, trailing mode activates to capture the peak" },
+          { title: "Peak Exit", desc: "Sells on 0.4% pullback from peak, sending instant report with chart to Telegram" },
         ],
       },
     },
