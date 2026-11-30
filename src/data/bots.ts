@@ -42,6 +42,150 @@ export interface BotBacktestPeriod {
   points: BacktestPoint[];
 }
 
+export interface BotHeroSpecs {
+  subtitle?: string;
+  marketBadge?: string;
+  direction?: string;
+  analysis?: string;
+  riskControl?: string;
+}
+
+export interface BotTelegramDemo {
+  enabled: boolean;
+  subtitle?: string;
+  signalBadge?: string;
+  signalTime?: string;
+  signalPair?: string;
+  signalMetrics?: { label: string; value: string }[];
+  signalFooter?: string;
+  tpBadge?: string;
+  tpTime?: string;
+  tpPair?: string;
+  tpProfit?: string;
+  tpDesc?: string;
+  tpFooter?: string;
+  buttons?: { label: string; reply: string }[];
+}
+
+export function getDefaultHeroSpecs(slug: string): BotHeroSpecs {
+  if (slug === "synchrospot" || slug === "synchro-spot") {
+    return {
+      subtitle: "Алгоритмический торговый комплекс",
+      marketBadge: "Только Спот",
+      direction: "ТОЛЬКО СПОТ",
+      analysis: "5 фильтров + AI",
+      riskControl: "Без плеча и SL",
+    };
+  }
+  return {
+    subtitle: "Алгоритмический торговый комплекс",
+    marketBadge: "Фьючерсы & Спот",
+    direction: "LONG & SHORT",
+    analysis: "Объемы и тренд",
+    riskControl: "Stop-Loss / TP",
+  };
+}
+
+export function getDefaultTelegramDemo(slug: string): BotTelegramDemo {
+  if (slug === "synchrospot" || slug === "synchro-spot") {
+    return {
+      enabled: true,
+      subtitle: "в сети · Bybit / OKX / BingX",
+      signalBadge: "СИГНАЛ НА ПОКУПКУ · SPOT",
+      signalTime: "14:22",
+      signalPair: "SOL / USDT · Bybit Spot",
+      signalMetrics: [
+        { label: "Покупка", value: "$142.50" },
+        { label: "Сумма", value: "25.00 USDT" },
+        { label: "Тейк", value: "+1.50% (трейлинг)" },
+        { label: "Фильтры", value: "5 из 5 ✓" },
+      ],
+      signalFooter: "Строго на споте — без плеча и ликвидации",
+      tpBadge: "🎯 ТЕЙК-ПРОФИТ ЗАКРЫТ · SPOT",
+      tpTime: "15:36",
+      tpPair: "SOL / USDT",
+      tpProfit: "+1.85 USDT (+3.70%)",
+      tpDesc: "Трейлинг зафиксировал прибыль на пике отскока за вычетом комиссий биржи.",
+      tpFooter: "Сделка закрыта · Баланс USDT пополнен",
+      buttons: [
+        {
+          label: "📊 Открытые сделки",
+          reply: "📊 Открытые спот-позиции (2):\n• SOL/USDT: +1.8% (усредн. 0/2 · трейлинг)\n• AVAX/USDT: +0.6% (ожидает импульса)\nЗащита от обвалов BTC активна.",
+        },
+        {
+          label: "💰 Баланс и PnL",
+          reply: "💰 Статистика SynchroSpot:\n• За 7 дней: +8.40 USDT\n• За 30 дней: +24.10 USDT (63 сделки)\n• Винрейт: 89% · За всё время: +31.70 USDT",
+        },
+        {
+          label: "⚙️ Режим торговли",
+          reply: "⚙️ Режим торговли: «Сбалансированный»\nДоступно в 1 клик: Осторожный / Сбалансированный / Активный.\nКарантин глубокой просадки: 0 монет.",
+        },
+      ],
+    };
+  }
+  if (slug === "synchrobot" || slug === "synchro-bot") {
+    return {
+      enabled: true,
+      subtitle: "в сети · Bybit / OKX / BingX",
+      signalBadge: "ВСПЛЕСК ОБЪЁМА · LONG",
+      signalTime: "14:22",
+      signalPair: "DOT / USDT · Bybit USDT-M",
+      signalMetrics: [
+        { label: "Вход", value: "$4.821" },
+        { label: "Стоп", value: "$4.690" },
+        { label: "Тейк", value: "$5.012" },
+        { label: "Объём", value: "×3.4 всплеск" },
+      ],
+      signalFooter: "🛡 Защитные ордера выставлены на бирже",
+      tpBadge: "🎯 ТЕЙК-ПРОФИТ ЗАКРЫТ",
+      tpTime: "15:36",
+      tpPair: "DOT / USDT",
+      tpProfit: "+2.11 USDT (+4.22%)",
+      tpDesc: "Трейлинг-стоп зафиксировал прибыль по верхней границе импульса.",
+      tpFooter: "Сделка закрыта · Баланс пополнен",
+      buttons: [
+        {
+          label: "📊 Открытые сделки",
+          reply: "📊 В сделке 2 поз.:\n• DOT/USDT (LONG +1.8% · усредн. 3)\n• NOT/USDT (SHORT +0.9% · усредн. 3)\nТрейлинг-стоп активен.",
+        },
+        {
+          label: "💰 Баланс и PnL",
+          reply: "💰 Баланс: 67.58 USDT\nИтог бэктеста за 60 дн: +35.17%\nСделок в плюс: 100% (70 из 70).",
+        },
+        {
+          label: "⚙️ Настройки",
+          reply: "⚙️ Настройки аккаунта:\n• Биржа: Bybit REAL #3\n• Макс. одновременно: 2 позиции\n• Монеты: 22 активные пары",
+        },
+      ],
+    };
+  }
+  return {
+    enabled: false,
+    subtitle: "в сети · Bybit / OKX / BingX",
+    signalBadge: "СИГНАЛ · LONG",
+    signalTime: "14:22",
+    signalPair: "BTC / USDT",
+    signalMetrics: [
+      { label: "Вход", value: "$68,400" },
+      { label: "Стоп", value: "$67,200" },
+      { label: "Тейк", value: "$70,500" },
+      { label: "Объём", value: "×2.5" },
+    ],
+    signalFooter: "🛡 Защитные ордера выставлены",
+    tpBadge: "🎯 ТЕЙК-ПРОФИТ ЗАКРЫТ",
+    tpTime: "15:36",
+    tpPair: "BTC / USDT",
+    tpProfit: "+4.20 USDT (+3.07%)",
+    tpDesc: "Позиция закрыта по целевому тейк-профиту.",
+    tpFooter: "Сделка закрыта · Баланс пополнен",
+    buttons: [
+      { label: "📊 Открытые сделки", reply: "📊 Активные позиции: 1" },
+      { label: "💰 Баланс и PnL", reply: "💰 Доходность за 30 дней: +11.3%" },
+      { label: "⚙️ Настройки", reply: "⚙️ Биржа: Bybit · Автоматический режим" },
+    ],
+  };
+}
+
 export interface BotData extends Omit<BotText, "features" | "howItWorks" | "exampleTrade"> {
   slug: string;
   color: string;
@@ -61,7 +205,12 @@ export interface BotData extends Omit<BotText, "features" | "howItWorks" | "exam
   exampleTrade: BotStep[];
   capabilities?: BotStep[];
   returns: BotReturn[];
-  i18n?: { ru?: Partial<BotText>; en?: Partial<BotText> };
+  i18n?: {
+    ru?: Partial<BotText>;
+    en?: Partial<BotText>;
+    telegramDemo?: BotTelegramDemo;
+    heroSpecs?: BotHeroSpecs;
+  };
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;

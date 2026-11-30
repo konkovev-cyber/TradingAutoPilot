@@ -16,7 +16,7 @@ import FAQ from "@/components/FAQ";
 import { useI18n } from "@/lib/i18n";
 import { useContent, useContacts } from "@/lib/site-content";
 import { useSeo } from "@/lib/seo";
-import { botText, colorDimFrom } from "@/data/bots";
+import { botText, colorDimFrom, getDefaultHeroSpecs, getDefaultTelegramDemo } from "@/data/bots";
 import { recordPageView } from "@/lib/page-views";
 
 export default function BotDetailPage() {
@@ -72,6 +72,8 @@ export default function BotDetailPage() {
   };
 
   const accentColor = bot ? (bot.color === "#00FFB2" ? "#00c98d" : bot.color) : "#00c98d";
+  const heroSpecs = bot ? { ...getDefaultHeroSpecs(bot.slug), ...(bot.i18n?.heroSpecs || {}) } : getDefaultHeroSpecs("");
+  const telegramDemoEnabled = bot ? (bot.i18n?.telegramDemo?.enabled ?? getDefaultTelegramDemo(bot.slug).enabled) : false;
 
   // Чистый текст для торгуемых пар (без названий бирж)
   const rawPairs = bot ? botText(bot, lang).pairs : "";
@@ -163,7 +165,7 @@ export default function BotDetailPage() {
                       )}
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
                         <Activity size={12} className="text-emerald-600 dark:text-emerald-400" />
-                        {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "Только Спот" : "Фьючерсы & Спот"}
+                        {heroSpecs.marketBadge}
                       </span>
                       {bot.inDevelopment && (
                         <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-400/60 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
@@ -188,7 +190,7 @@ export default function BotDetailPage() {
                         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                           {botText(bot, lang).name}
                         </h1>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Алгоритмический торговый комплекс</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">{heroSpecs.subtitle}</div>
                       </div>
                     </div>
 
@@ -219,14 +221,14 @@ export default function BotDetailPage() {
                         >
                           График и бэктесты →
                         </a>
-                      ) : (
+                      ) : telegramDemoEnabled ? (
                         <a
                           href="#telegram-demo"
                           className="text-xs font-semibold text-cyan-600 hover:text-cyan-500 dark:text-cyan-400 dark:hover:text-cyan-300 transition-colors inline-flex items-center gap-1"
                         >
                           Демо Telegram-бота →
                         </a>
-                      )}
+                      ) : null}
                     </div>
 
                     {/* 3 ячейки доходности в едином стиле */}
@@ -303,7 +305,7 @@ export default function BotDetailPage() {
                         <span>📊</span>
                         <span>Бэктесты</span>
                       </a>
-                    ) : (
+                    ) : telegramDemoEnabled ? (
                       <a
                         href="#telegram-demo"
                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] px-3.5 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all shadow-sm"
@@ -311,7 +313,7 @@ export default function BotDetailPage() {
                         <span>📱</span>
                         <span>Демо в Telegram</span>
                       </a>
-                    )}
+                    ) : null}
                   </div>
                 </div>
 
@@ -351,19 +353,19 @@ export default function BotDetailPage() {
                       <div className="rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] p-2 transition-colors duration-300">
                         <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Направление</div>
                         <div className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                          {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "ТОЛЬКО СПОТ" : "LONG & SHORT"}
+                          {heroSpecs.direction}
                         </div>
                       </div>
                       <div className="rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] p-2 transition-colors duration-300">
                         <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Анализ</div>
                         <div className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">
-                          {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "5 фильтров + AI" : "Объемы и тренд"}
+                          {heroSpecs.analysis}
                         </div>
                       </div>
                       <div className="rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] p-2 transition-colors duration-300">
                         <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Риск-контроль</div>
                         <div className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                          {bot.slug === "synchrospot" || bot.slug === "synchro-spot" ? "Без плеча и SL" : "Stop-Loss / TP"}
+                          {heroSpecs.riskControl}
                         </div>
                       </div>
                     </div>

@@ -863,8 +863,8 @@ app.post('/api/bots', async (req, res) => {
   if (pool) {
     try {
       const q = await pool.query(`
-        INSERT INTO bots (id, slug, name, slogan, short_desc, full_desc, badge, market, strategy, risk, pairs, color, image_url, difficulty, difficulty_tone, features, returns, how_it_works, example_trade, i18n, position, meta_title, meta_description, og_image, suitable_for, exchanges, in_development, avatar_url, avatar_dark_url, video_url, video_title, video_desc, backtests)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33)
+        INSERT INTO bots (id, slug, name, slogan, short_desc, full_desc, badge, market, strategy, risk, pairs, color, image_url, difficulty, difficulty_tone, features, returns, how_it_works, example_trade, capabilities, i18n, position, meta_title, meta_description, og_image, suitable_for, exchanges, in_development, avatar_url, avatar_dark_url, video_url, video_title, video_desc, backtests)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34)
         ON CONFLICT (id) DO UPDATE SET
           slug = EXCLUDED.slug, name = EXCLUDED.name, slogan = EXCLUDED.slogan,
           short_desc = EXCLUDED.short_desc, full_desc = EXCLUDED.full_desc,
@@ -873,7 +873,7 @@ app.post('/api/bots', async (req, res) => {
           image_url = EXCLUDED.image_url, difficulty = EXCLUDED.difficulty,
           difficulty_tone = EXCLUDED.difficulty_tone, features = EXCLUDED.features,
           returns = EXCLUDED.returns, how_it_works = EXCLUDED.how_it_works,
-          example_trade = EXCLUDED.example_trade, i18n = EXCLUDED.i18n,
+          example_trade = EXCLUDED.example_trade, capabilities = EXCLUDED.capabilities, i18n = EXCLUDED.i18n,
           position = EXCLUDED.position,
           meta_title = EXCLUDED.meta_title,
           meta_description = EXCLUDED.meta_description,
@@ -895,6 +895,7 @@ app.post('/api/bots', async (req, res) => {
         bot.difficulty || '', bot.difficulty_tone || '',
         JSON.stringify(bot.features || []), JSON.stringify(bot.returns || []),
         JSON.stringify(bot.how_it_works || []), JSON.stringify(bot.example_trade || []),
+        JSON.stringify(bot.capabilities || []),
         JSON.stringify(bot.i18n || {}), bot.position || 0,
         bot.meta_title || bot.metaTitle || null,
         bot.meta_description || bot.metaDescription || null,

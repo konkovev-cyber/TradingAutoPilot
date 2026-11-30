@@ -3,7 +3,15 @@ import { supabase } from "@/lib/supabase";
 import { Link } from "react-router-dom";
 import { Plus, Edit2, Trash2, Save, X, ArrowUp, ArrowDown, ImageOff, Video, TrendingUp, HelpCircle, ExternalLink, RefreshCw } from "lucide-react";
 import { extractYouTubeId } from "@/components/bots/BotVideo";
-import { getDefaultBacktests, generateBacktestPoints, type BotBacktestPeriod } from "@/data/bots";
+import {
+  getDefaultBacktests,
+  generateBacktestPoints,
+  getDefaultHeroSpecs,
+  getDefaultTelegramDemo,
+  type BotBacktestPeriod,
+  type BotHeroSpecs,
+  type BotTelegramDemo,
+} from "@/data/bots";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Json = any;
@@ -92,8 +100,19 @@ export default function AdminBots() {
     how: StepRow[];
     example: StepRow[];
     capabilities: StepRow[];
+    heroSpecs: BotHeroSpecs;
+    telegramDemo: BotTelegramDemo;
     en: { features: string[]; how: StepRow[]; example: StepRow[] };
-  }>({ features: [], returns: [], how: [], example: [], capabilities: [], en: { features: [], how: [], example: [] } });
+  }>({
+    features: [],
+    returns: [],
+    how: [],
+    example: [],
+    capabilities: [],
+    heroSpecs: getDefaultHeroSpecs(""),
+    telegramDemo: getDefaultTelegramDemo(""),
+    en: { features: [], how: [], example: [] },
+  });
 
   const [i18n, setI18n] = useState<Record<string, any>>({});
 
@@ -160,6 +179,8 @@ export default function AdminBots() {
                 { title: "Надёжные уведомления", desc: "Отчёты в Telegram не теряются даже при временном обрыве связи" }
               ]
             : []),
+      heroSpecs: { ...getDefaultHeroSpecs(bot.slug), ...(bot.i18n?.heroSpecs || {}) },
+      telegramDemo: { ...getDefaultTelegramDemo(bot.slug), ...(bot.i18n?.telegramDemo || {}) },
       en: {
         features: Array.isArray(en.features) ? en.features.map(String) : [],
         how: Array.isArray(en.how_it_works ?? en.howItWorks)
@@ -218,6 +239,9 @@ export default function AdminBots() {
       returns: [],
       how: [],
       example: [],
+      capabilities: [],
+      heroSpecs: getDefaultHeroSpecs(""),
+      telegramDemo: getDefaultTelegramDemo(""),
       en: { features: [], how: [], example: [] },
     });
   };
@@ -231,7 +255,11 @@ export default function AdminBots() {
     if (extra.en.features.filter((f) => f.trim() !== "").length > 0) en.features = extra.en.features.filter((f) => f.trim() !== "");
     if (extra.en.how.filter((s) => s.title.trim() !== "" || s.desc.trim() !== "").length > 0) en.howItWorks = extra.en.how.filter((s) => s.title.trim() !== "" || s.desc.trim() !== "");
     if (extra.en.example.filter((s) => s.title.trim() !== "" || s.desc.trim() !== "").length > 0) en.exampleTrade = extra.en.example.filter((s) => s.title.trim() !== "" || s.desc.trim() !== "");
-    return Object.keys(en).length > 0 ? { en } : {};
+    return {
+      ...(Object.keys(en).length > 0 ? { en } : {}),
+      heroSpecs: extra.heroSpecs,
+      telegramDemo: extra.telegramDemo,
+    };
   };
 
   const saveBot = async (bot: Bot) => {
@@ -378,6 +406,7 @@ export default function AdminBots() {
     { id: "desc", label: "Описание" },
     { id: "features", label: "Что умеет (пункты)" },
     { id: "capabilities", label: "Что умеет (карточки)" },
+    { id: "telegram", label: "Telegram-демо и Hero" },
     { id: "how", label: "Что делает (шаги)" },
     { id: "example", label: "Пример сделки" },
     { id: "returns", label: "Доходность" },
@@ -991,6 +1020,232 @@ export default function AdminBots() {
           {activeTab === "capabilities" && (
             <div className="space-y-4">
               {stepsEditor("Карточки «Что умеет бот» (до 5 шт.)", extra.capabilities, (rows) => setExtra({ ...extra, capabilities: rows }), "Добавить карточку")}
+            </div>
+          )}
+
+          {/* ТАБ: Telegram-демо и параметры Hero */}
+          {activeTab === "telegram" && (
+            <div className="space-y-6">
+              {/* Hero Specs */}
+              <div className="rounded-xl border border-gray-800 bg-gray-900/60 p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-bold text-white">Параметры в шапке страницы (Hero)</h4>
+                  <button
+                    type="button"
+                    onClick={() => setExtra({ ...extra, heroSpecs: getDefaultHeroSpecs(editing.slug) })}
+                    className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300"
+                  >
+                    <RefreshCw size={12} /> Сбросить по умолчанию
+                  </button>
+                </div>
+                <div className="grid md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Подзаголовок под названием</label>
+                    <input
+                      value={extra.heroSpecs.subtitle ?? ""}
+                      onChange={(e) => setExtra({ ...extra, heroSpecs: { ...extra.heroSpecs, subtitle: e.target.value } })}
+                      className={inputCls + " w-full text-sm"}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Бейдж рынка (вверху)</label>
+                    <input
+                      value={extra.heroSpecs.marketBadge ?? ""}
+                      onChange={(e) => setExtra({ ...extra, heroSpecs: { ...extra.heroSpecs, marketBadge: e.target.value } })}
+                      className={inputCls + " w-full text-sm"}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Направление (плашка 1)</label>
+                    <input
+                      value={extra.heroSpecs.direction ?? ""}
+                      onChange={(e) => setExtra({ ...extra, heroSpecs: { ...extra.heroSpecs, direction: e.target.value } })}
+                      className={inputCls + " w-full text-sm"}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Анализ (плашка 2)</label>
+                    <input
+                      value={extra.heroSpecs.analysis ?? ""}
+                      onChange={(e) => setExtra({ ...extra, heroSpecs: { ...extra.heroSpecs, analysis: e.target.value } })}
+                      className={inputCls + " w-full text-sm"}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Риск-контроль (плашка 3)</label>
+                    <input
+                      value={extra.heroSpecs.riskControl ?? ""}
+                      onChange={(e) => setExtra({ ...extra, heroSpecs: { ...extra.heroSpecs, riskControl: e.target.value } })}
+                      className={inputCls + " w-full text-sm"}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Telegram Demo Simulator */}
+              <div className="rounded-xl border border-gray-800 bg-gray-900/60 p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={extra.telegramDemo.enabled}
+                      onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, enabled: e.target.checked } })}
+                      className="h-4 w-4 rounded border-gray-600 bg-gray-800 accent-sky-500 cursor-pointer"
+                    />
+                    <span className="text-sm font-bold text-white">Показывать интерактивное Telegram-демо на странице бота</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setExtra({ ...extra, telegramDemo: getDefaultTelegramDemo(editing.slug) })}
+                    className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300"
+                  >
+                    <RefreshCw size={12} /> Сбросить демо по умолчанию
+                  </button>
+                </div>
+
+                {extra.telegramDemo.enabled && (
+                  <div className="space-y-5 pt-2 border-t border-gray-800">
+                    <div>
+                      <label className="block text-xs text-gray-400 mb-1">Статус в шапке Telegram</label>
+                      <input
+                        value={extra.telegramDemo.subtitle ?? ""}
+                        onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, subtitle: e.target.value } })}
+                        className={inputCls + " w-full text-sm"}
+                      />
+                    </div>
+
+                    {/* Signal Card */}
+                    <div className="rounded-lg border border-gray-800 bg-gray-950/60 p-3.5 space-y-3">
+                      <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">Сообщение 1: Сигнал на вход</div>
+                      <div className="grid md:grid-cols-3 gap-2.5">
+                        <input
+                          placeholder="Заголовок (напр. СИГНАЛ · SPOT)"
+                          value={extra.telegramDemo.signalBadge ?? ""}
+                          onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, signalBadge: e.target.value } })}
+                          className={inputCls + " text-sm"}
+                        />
+                        <input
+                          placeholder="Время (напр. 14:22)"
+                          value={extra.telegramDemo.signalTime ?? ""}
+                          onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, signalTime: e.target.value } })}
+                          className={inputCls + " text-sm"}
+                        />
+                        <input
+                          placeholder="Пара (напр. SOL / USDT · Bybit Spot)"
+                          value={extra.telegramDemo.signalPair ?? ""}
+                          onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, signalPair: e.target.value } })}
+                          className={inputCls + " text-sm"}
+                        />
+                      </div>
+                      <div className="grid md:grid-cols-2 gap-2.5">
+                        {(extra.telegramDemo.signalMetrics || []).map((m, idx) => (
+                          <div key={idx} className="flex gap-2">
+                            <input
+                              placeholder="Метка"
+                              value={m.label}
+                              onChange={(e) => {
+                                const next = [...(extra.telegramDemo.signalMetrics || [])];
+                                next[idx] = { ...next[idx], label: e.target.value };
+                                setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, signalMetrics: next } });
+                              }}
+                              className={inputCls + " w-1/3 text-xs"}
+                            />
+                            <input
+                              placeholder="Значение"
+                              value={m.value}
+                              onChange={(e) => {
+                                const next = [...(extra.telegramDemo.signalMetrics || [])];
+                                next[idx] = { ...next[idx], value: e.target.value };
+                                setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, signalMetrics: next } });
+                              }}
+                              className={inputCls + " flex-1 text-xs"}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <input
+                        placeholder="Подпись снизу сообщения"
+                        value={extra.telegramDemo.signalFooter ?? ""}
+                        onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, signalFooter: e.target.value } })}
+                        className={inputCls + " w-full text-xs"}
+                      />
+                    </div>
+
+                    {/* TP Card */}
+                    <div className="rounded-lg border border-gray-800 bg-gray-950/60 p-3.5 space-y-3">
+                      <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Сообщение 2: Закрытие по тейк-профиту</div>
+                      <div className="grid md:grid-cols-2 gap-2.5">
+                        <input
+                          placeholder="Заголовок (напр. 🎯 ТЕЙК-ПРОФИТ ЗАКРЫТ)"
+                          value={extra.telegramDemo.tpBadge ?? ""}
+                          onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, tpBadge: e.target.value } })}
+                          className={inputCls + " text-sm"}
+                        />
+                        <input
+                          placeholder="Время (напр. 15:36)"
+                          value={extra.telegramDemo.tpTime ?? ""}
+                          onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, tpTime: e.target.value } })}
+                          className={inputCls + " text-sm"}
+                        />
+                        <input
+                          placeholder="Пара (напр. SOL / USDT)"
+                          value={extra.telegramDemo.tpPair ?? ""}
+                          onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, tpPair: e.target.value } })}
+                          className={inputCls + " text-sm"}
+                        />
+                        <input
+                          placeholder="Прибыль (напр. +1.85 USDT (+3.70%))"
+                          value={extra.telegramDemo.tpProfit ?? ""}
+                          onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, tpProfit: e.target.value } })}
+                          className={inputCls + " text-sm"}
+                        />
+                      </div>
+                      <input
+                        placeholder="Описание закрытия"
+                        value={extra.telegramDemo.tpDesc ?? ""}
+                        onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, tpDesc: e.target.value } })}
+                        className={inputCls + " w-full text-xs"}
+                      />
+                      <input
+                        placeholder="Подпись снизу"
+                        value={extra.telegramDemo.tpFooter ?? ""}
+                        onChange={(e) => setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, tpFooter: e.target.value } })}
+                        className={inputCls + " w-full text-xs"}
+                      />
+                    </div>
+
+                    {/* Interactive Buttons */}
+                    <div className="rounded-lg border border-gray-800 bg-gray-950/60 p-3.5 space-y-3">
+                      <div className="text-xs font-bold text-amber-400 uppercase tracking-wider">Интерактивные кнопки меню (3 шт.)</div>
+                      {(extra.telegramDemo.buttons || []).map((btn, idx) => (
+                        <div key={idx} className="space-y-2 border-b border-gray-800/80 pb-3 last:border-b-0 last:pb-0">
+                          <input
+                            placeholder={`Текст кнопки ${idx + 1}`}
+                            value={btn.label}
+                            onChange={(e) => {
+                              const next = [...(extra.telegramDemo.buttons || [])];
+                              next[idx] = { ...next[idx], label: e.target.value };
+                              setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, buttons: next } });
+                            }}
+                            className={inputCls + " w-full text-sm font-medium"}
+                          />
+                          <textarea
+                            rows={2}
+                            placeholder={`Ответ бота при нажатии кнопки ${idx + 1}`}
+                            value={btn.reply}
+                            onChange={(e) => {
+                              const next = [...(extra.telegramDemo.buttons || [])];
+                              next[idx] = { ...next[idx], reply: e.target.value };
+                              setExtra({ ...extra, telegramDemo: { ...extra.telegramDemo, buttons: next } });
+                            }}
+                            className={inputCls + " w-full text-xs font-mono"}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
