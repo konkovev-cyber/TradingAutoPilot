@@ -170,7 +170,7 @@ export default function BotStrategySteps({ bot }: { bot: BotData }) {
         <ul className="space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-300">
           <li className="flex items-start gap-2.5">
             <span className="text-slate-400 font-bold">•</span>
-            <span>круглосуточно сканирует свыше 200 ликвидных пар на споте и фьючерсах Bybit, OKX и BingX;</span>
+            <span>работает как робот-скринер: круглосуточно сканирует свыше 200 ликвидных пар только на бирже Bybit;</span>
           </li>
           <li className="flex items-start gap-2.5">
             <span className="text-slate-400 font-bold">•</span>
