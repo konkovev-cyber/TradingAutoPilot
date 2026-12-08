@@ -97,9 +97,10 @@ export default function BotStrategySteps({ bot }: { bot: BotData }) {
 
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot";
   const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot";
+  const isCryptoHunter = bot.slug === "cryptohunter-ai" || bot.slug === "cryptohunter";
   const sourceSteps = (b.howItWorks && b.howItWorks.length > 0)
     ? b.howItWorks
-    : (isSynchro || isSynchroSpot ? SYNCHRO_STEPS : []);
+    : (isSynchro || isSynchroSpot || isCryptoHunter ? SYNCHRO_STEPS : []);
 
   const steps = sourceSteps.map((s, i) => ({
     ...SYNCHRO_STEPS[i % SYNCHRO_STEPS.length],
@@ -160,6 +161,32 @@ export default function BotStrategySteps({ bot }: { bot: BotData }) {
           <li className="flex items-start gap-2.5">
             <span className="text-slate-400 font-bold">•</span>
             <span>присылает в Telegram подробные отчёты о покупках, продажах и итогах дня — с графиком сделки.</span>
+          </li>
+        </ul>
+      )}
+
+      {/* Bullet points for CryptoHunter AI */}
+      {isCryptoHunter && (
+        <ul className="space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-300">
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>круглосуточно сканирует свыше 200 ликвидных пар на споте и фьючерсах Bybit, OKX и BingX;</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>отслеживает всплески объёма, дисбалансы стакана и аномалии открытого интереса;</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>проверяет каждый сигнал нейросетью по старшим таймфреймам и отсекает ложные пробои;</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>рассчитывает готовую зону входа, защитный Stop-Loss, цели Take-Profit и рейтинг уверенности AI;</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="text-slate-400 font-bold">•</span>
+            <span>мгновенно отправляет готовый торговый сигнал в Telegram со скриншотом графика и разметкой уровней.</span>
           </li>
         </ul>
       )}

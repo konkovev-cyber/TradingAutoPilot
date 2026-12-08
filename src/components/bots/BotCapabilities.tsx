@@ -82,8 +82,9 @@ export default function BotCapabilities({ bot }: { bot: BotData }) {
   const b = botText(bot, lang);
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot";
   const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot";
+  const isCryptoHunter = bot.slug === "cryptohunter-ai" || bot.slug === "cryptohunter";
 
-  if (!isSynchro && !isSynchroSpot && (!bot.capabilities || bot.capabilities.length === 0)) return null;
+  if (!isSynchro && !isSynchroSpot && !isCryptoHunter && (!bot.capabilities || bot.capabilities.length === 0)) return null;
 
   const sourceCards = (bot.capabilities && bot.capabilities.length > 0)
     ? bot.capabilities

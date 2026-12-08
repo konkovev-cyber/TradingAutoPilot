@@ -11,6 +11,8 @@ const iconMap: Record<string, LucideIcon> = {
   "synchro-spot": Gauge,
   cryptosuperstock: Gauge,
   "megagrid-ai": TrendingUp,
+  "cryptohunter-ai": TrendingUp,
+  cryptohunter: TrendingUp,
   smartix: TrendingUp,
 };
 
@@ -24,8 +26,9 @@ export function BotAvatar({ bot, size = 48, className = "" }: { bot: BotData; si
   const Icon = iconMap[bot.slug] || TrendingUp;
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot";
   const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot";
-  const avatarLight = bot.avatarUrl || (isSynchro ? "/synchro-hero-light.jpg" : isSynchroSpot ? "/synchrospot-hero-light.jpg" : undefined);
-  const avatarDark = bot.avatarDarkUrl || (isSynchro ? "/synchro-hero-dark.jpg" : isSynchroSpot ? "/synchrospot-hero-dark.jpg" : undefined);
+  const isCryptoHunter = bot.slug === "cryptohunter-ai" || bot.slug === "cryptohunter";
+  const avatarLight = bot.avatarUrl || (isSynchro ? "/synchro-hero-light.jpg" : isSynchroSpot ? "/synchrospot-hero-light.jpg" : isCryptoHunter ? "/cryptohunter-hero-light.jpg" : undefined);
+  const avatarDark = bot.avatarDarkUrl || (isSynchro ? "/synchro-hero-dark.jpg" : isSynchroSpot ? "/synchrospot-hero-dark.jpg" : isCryptoHunter ? "/cryptohunter-hero-dark.jpg" : undefined);
 
   if (avatarLight || avatarDark) {
     return (

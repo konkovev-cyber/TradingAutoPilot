@@ -77,6 +77,15 @@ export function getDefaultHeroSpecs(slug: string): BotHeroSpecs {
       riskControl: "Без плеча и SL",
     };
   }
+  if (slug === "cryptohunter-ai" || slug === "cryptohunter") {
+    return {
+      subtitle: "AI-система поиска торговых сигналов",
+      marketBadge: "Спот & Фьючерсы",
+      direction: "AI-СИГНАЛЫ",
+      analysis: "Нейросеть + Объёмы",
+      riskControl: "SL / TP в сигнале",
+    };
+  }
   return {
     subtitle: "Алгоритмический торговый комплекс",
     marketBadge: "Фьючерсы & Спот",
@@ -155,6 +164,42 @@ export function getDefaultTelegramDemo(slug: string): BotTelegramDemo {
         {
           label: "⚙️ Настройки",
           reply: "⚙️ Настройки аккаунта:\n• Биржа: Bybit REAL #3\n• Макс. одновременно: 2 позиции\n• Монеты: 22 активные пары",
+        },
+      ],
+    };
+  }
+  if (slug === "cryptohunter-ai" || slug === "cryptohunter") {
+    return {
+      enabled: true,
+      subtitle: "в сети · AI-сканер 200+ пар",
+      signalBadge: "🎯 AI-СИГНАЛ · LONG (92%)",
+      signalTime: "14:22",
+      signalPair: "SUI / USDT · Bybit & OKX",
+      signalMetrics: [
+        { label: "Вход", value: "$3.420 – $3.455" },
+        { label: "Стоп-лосс", value: "$3.340" },
+        { label: "Тейки", value: "$3.580 / $3.710" },
+        { label: "Аномалия", value: "×4.1 объём" },
+      ],
+      signalFooter: "Подтверждено нейросетью на 15m + 1H + 4H",
+      tpBadge: "✅ СИГНАЛ ОТРАБОТАН · TP2",
+      tpTime: "16:10",
+      tpPair: "SUI / USDT",
+      tpProfit: "+7.45% (R:R 1:2.8)",
+      tpDesc: "Цена достигла второй цели. Сработало автосопровождение по уровню.",
+      tpFooter: "Отчёт сохранён в статистику AI-модели",
+      buttons: [
+        {
+          label: "🎯 Свежий сигнал",
+          reply: "🔥 Активный сигнал: ARB/USDT (SHORT)\n• Вход: $0.912 · Стоп: $0.935\n• Цели: $0.880 / $0.852\n• Уверенность AI: 89% (дисбаланс стакана).",
+        },
+        {
+          label: "📊 Статистика точности",
+          reply: "📊 Тестовый пул CryptoHunter AI:\n• Охват: 200+ пар на Bybit / OKX / BingX\n• Средний R:R по сетапам: 1 : 2.6\n• Статус: закрытое бета-тестирование.",
+        },
+        {
+          label: "⚙️ Фильтры сканера",
+          reply: "⚙️ Активные AI-фильтры:\n• Всплески объёма и открытого интереса\n• Дивергенции RSI/MACD на старших ТФ\n• Фильтр ложных пробоев и сквизов BTC.",
         },
       ],
     };
@@ -519,6 +564,7 @@ export function botText(bot: BotData, lang: Lang): BotData {
 
   const isSynchro = bot.slug === "synchrobot" || bot.slug === "synchro-bot" || (bot as any).id === "synchrobot";
   const isSynchroSpot = bot.slug === "synchrospot" || bot.slug === "synchro-spot" || (bot as any).id === "synchrospot";
+  const isCryptoHunter = bot.slug === "cryptohunter-ai" || bot.slug === "cryptohunter" || (bot as any).id === "cryptohunter-ai";
   const synchroRuDesc = "SynchroTrade Bot — это робот для автоматической торговли бессрочными USDT-фьючерсами на биржах Bybit, OKX и BingX. Робот имеет уникально разработанный алгоритм и удобный интерфейс настроек. Вы управляете им прямо в Telegram: нажимаете кнопки в чате с ботом. Ничего устанавливать на компьютер или телефон не нужно, робот торгует на сервере круглосуточно, даже когда Telegram закрыт. Робот в режиме реального времени отслеживает изменения объёмов по заданным торговым парам и выявляет потенциальные точки входа для открытий сделок в Long или Short и далее ведет каждую сделку. Весь торговый процесс полностью автономный.";
 
   let shortDesc = ov.shortDesc || bot.shortDesc || "";
@@ -548,9 +594,17 @@ export function botText(bot: BotData, lang: Lang): BotData {
     { title: "3 готовых режима", desc: "«Осторожный», «Сбалансированный» и «Активный» — переключение в Telegram в 1 клик" }
   ];
 
+  const defaultHunterCapabilities: BotStep[] = [
+    { title: "Сканер 200+ монет", desc: "Круглосуточный анализ спота и фьючерсов на Bybit, OKX и BingX без задержек" },
+    { title: "AI-оценка вероятности", desc: "Каждый сигнал получает рейтинг уверенности (0–100%) по 12+ рыночным метрикам" },
+    { title: "Готовые точки входа", desc: "Зона покупки/продажи, Stop-Loss и несколько целей Take-Profit в одном сообщении" },
+    { title: "Фильтр ложных пробоев", desc: "Отсекает рыночный шум и опасные входы перед резкими движениями BTC" },
+    { title: "Графики и алерты 24/7", desc: "Мгновенная доставка сетапов в Telegram с разметкой уровней на графике" }
+  ];
+
   const botCapabilities = (bot.capabilities && bot.capabilities.length > 0)
     ? bot.capabilities
-    : (isSynchro ? defaultCapabilities : (isSynchroSpot ? defaultSpotCapabilities : []));
+    : (isSynchro ? defaultCapabilities : (isSynchroSpot ? defaultSpotCapabilities : (isCryptoHunter ? defaultHunterCapabilities : [])));
 
   return {
     ...bot,
@@ -743,75 +797,85 @@ export const bots: BotData[] = [
     },
   },
   {
-    slug: "smartix",
+    slug: "cryptohunter-ai",
     inDevelopment: true,
-    market: "Крипта",
-    strategy: "Импульсные движения, точечные сделки",
-    name: "SMARTIX",
-    slogan: "Охотник за аномалиями — точечные сделки по всей бирже",
-    shortDesc: "ИИ-робот сканирует всю биржу и находит пары с резкими импульсными движениями цены. Точечные сделки в Short или Long. Никаких усреднений — только точечные входы.",
-    fullDesc: "За счёт разработанного алгоритма и встроенных модулей ИИ торговый робот сканирует всю биржу и ищет пары с определёнными закономерностями и импульсными движениями цены. В подходящий момент робот может открыть точечную сделку в Short или Long с автоматическими тейк-профитом и стоп-лоссом. Бот постоянно мониторит биржу и может держать несколько сделок одновременно для диверсификации позиций.",
-    badge: "Охотник за аномалиями",
+    market: "Крипта · Спот и Фьючерсы",
+    strategy: "AI-сканер сигналов и аномалий",
+    name: "CryptoHunter AI",
+    slogan: "Интеллектуальный бот по нахождению точных торговых сигналов 24/7",
+    shortDesc: "AI-сканер нового поколения для поиска высоковероятных торговых сигналов на биржах Bybit, OKX и BingX. Анализирует сотни пар в реальном времени, находит всплески объёма, дисбалансы стакана и присылает готовые сетапы с точкой входа, Stop-Loss и Take-Profit прямо в Telegram.",
+    fullDesc: "CryptoHunter AI — это интеллектуальный аналитический бот, созданный для автоматического поиска точных торговых сигналов по всему криптовалютному рынку.\n\nВместо того чтобы часами просматривать сотни графиков вручную, вы получаете уже отфильтрованные торговые идеи в Telegram. Нейросетевой движок одновременно отслеживает свыше 200 ликвидных пар на споте и фьючерсах, сопоставляя всплески объёма, открытый интерес, структуру старших таймфреймов и аномалии ликвидности.\n\nКаждый сигнал содержит готовый торговый план: оптимальную зону входа, расчётный Stop-Loss, цели Take-Profit, соотношение риск/прибыль (R:R), рейтинг уверенности AI и скриншот графика с отмеченными уровнями. Сейчас проект находится на финальной стадии закрытого бета-тестирования и калибровки фильтров.",
+    badge: "AI-сканер сигналов",
+    imageUrl: "/cryptohunter-bot.jpg",
+    avatarUrl: "/cryptohunter-hero-light.jpg",
+    avatarDarkUrl: "/cryptohunter-hero-dark.jpg",
     howItWorks: [
-      { title: "Поиск актива", desc: "Находит актив на бирже и открывает сделку в Short или Long" },
-      { title: "TP и SL", desc: "Выставляет тейк-профит и стоп-лосс в каждой сделке" },
-      { title: "Мониторинг", desc: "Дожидается срабатывания условий и продолжает сканирование биржи" },
+      { title: "Глубокий скрининг 24/7", desc: "Непрерывно сканирует более 200 торговых пар на Bybit, OKX и BingX в поисках аномалий" },
+      { title: "AI-фильтрация шума", desc: "Отсеивает слабые сетапы и ложные пробои с учётом тренда BTC и старших таймфреймов" },
+      { title: "Расчёт уровней", desc: "Автоматически вычисляет зону входа, защитный Stop-Loss и каскадные цели Take-Profit" },
+      { title: "Мгновенный сигнал", desc: "Отправляет готовую карточку сигнала в Telegram с графиком и оценкой вероятности" },
+      { title: "Контроль отработки", desc: "Сопровождает сигнал до достижения целей и фиксирует итоговую статистику" },
     ],
     exampleTrade: [
-      { title: "Сканирование", desc: "Робот ищет на бирже пары с резкими импульсными движениями" },
-      { title: "Сигнал", desc: "Найдено совпадение с закономерностями алгоритма" },
-      { title: "Вход", desc: "Открывается точечная сделка в Long или Short" },
-      { title: "TP и SL", desc: "Выставляются тейк-профит и стоп-лосс, усреднения нет" },
-      { title: "Закрытие", desc: "Сделка закрывается по одному из условий, робот продолжает мониторинг" },
+      { title: "Детекция аномалии", desc: "Бот фиксирует аномальный приток объёма и пробой структуры на паре SUI/USDT" },
+      { title: "AI-верификация", desc: "Нейросеть проверяет тренд 1H/4H и присваивает сетапу рейтинг уверенности 92%" },
+      { title: "Отправка сигнала", desc: "В Telegram приходит карточка: вход $3.420–3.455, SL $3.340, TP1 $3.580, TP2 $3.710" },
+      { title: "Достижение цели", desc: "Цена отрабатывает импульс до TP2 (+7.45%), бот присылает уведомление об итогах" },
     ],
     features: [
-      "Сканирует всю биржу 24/7",
-      "Импульсные движения и аномалии через модули ИИ",
-      "Только точечные сделки — без усреднений",
-      "Автоматические TP и SL в каждой сделке",
-      "Несколько сделок одновременно для диверсификации",
+      "Круглосуточный AI-мониторинг 200+ пар на споте и фьючерсах",
+      "Готовые сигналы: зона входа, Stop-Loss, цели Take-Profit и R:R",
+      "Рейтинг уверенности AI для каждого найденного торгового сетапа",
+      "Детектор всплесков объёма, открытого интереса и дисбалансов",
+      "Мгновенные уведомления в Telegram с графиком и разметкой",
+      "Подходит как для ручной торговли по сигналам, так и для авто-исполнения",
     ],
     returns: [
-      { period: "30 дней", value: "+11.3%" },
-      { period: "90 дней", value: "+33.8%" },
-      { period: "365 дней", value: "+118.2%" },
+      { period: "Охват рынка", value: "200+ пар" },
+      { period: "Скорость сигнала", value: "< 1.5 сек" },
+      { period: "Статус", value: "Бета-тест" },
     ],
-    backtests: getDefaultBacktests("smartix"),
-    risk: "Повышенная волатильность: обязательны SL по правилам риск-менеджмента",
-    pairs: "Вся биржа — отбор по закономерностям",
+    risk: "Информационный риск: сигнал — это аналитический инструмент; соблюдайте риск-менеджмент и лимиты на сделку",
+    pairs: "200+ ликвидных пар (BTC, ETH, SOL, SUI, ARB, TON, AVAX и альткоины) на Bybit, OKX и BingX",
     color: "#7B61FF",
     colorDim: "rgba(123, 97, 255, 0.12)",
-    difficulty: "Высокий риск / высокая награда",
-    difficultyTone: "aggressive",
+    difficulty: "Для новичков и профи",
+    difficultyTone: "starter",
+    suitableFor: "хочет получать готовые, отфильтрованные нейросетью торговые сигналы с точками входа, SL и TP прямо в Telegram",
+    exchanges: "BYBIT, OKX, BINGX",
     i18n: {
       en: {
-        name: "SMARTIX",
-        slogan: "Anomaly hunter — point trades across the whole exchange",
-        shortDesc: "An AI bot scans the entire exchange and finds pairs with sharp impulse price moves. Point trades in Short or Long. No averaging — point entries only.",
-        fullDesc: "Using a purpose-built algorithm and built-in AI modules, the trading bot scans the whole exchange looking for pairs with specific patterns and impulse price moves. At the right moment, the bot can open a point trade in Short or Long with automatic take-profit and stop-loss. The bot monitors the exchange around the clock and can hold several trades at once for position diversification.",
-        badge: "Anomaly hunter",
-        market: "Crypto",
-        strategy: "Impulse moves, point trades",
-        risk: "Elevated volatility: stop-loss required by risk-management rules",
-        pairs: "The whole exchange — filtered by patterns",
+        name: "CryptoHunter AI",
+        slogan: "Intelligent AI bot for finding high-precision trading signals 24/7",
+        shortDesc: "Next-generation AI scanner for discovering high-probability trading signals across Bybit, OKX, and BingX. Analyzes hundreds of pairs in real time and sends ready-to-use setups with entry, Stop-Loss, and Take-Profit straight to Telegram.",
+        fullDesc: "CryptoHunter AI is an intelligent analytical bot designed to automatically discover high-precision trading signals across the cryptocurrency market.\n\nInstead of spending hours manually scanning hundreds of charts, you receive pre-filtered trading setups directly in Telegram. The neural engine monitors over 200 liquid spot and futures pairs simultaneously, combining volume spikes, open interest, higher-timeframe structure, and liquidity anomalies.\n\nEvery signal includes a complete trade plan: optimal entry zone, calculated Stop-Loss, Take-Profit targets, risk-to-reward ratio, AI confidence score, and a chart snapshot. Currently in closed beta testing.",
+        badge: "AI Signal Scanner",
+        market: "Crypto · Spot & Futures",
+        strategy: "AI signal & anomaly screening",
+        risk: "Market risk: signals are an analytical tool; always follow your personal risk-management limits",
+        pairs: "200+ liquid pairs across Bybit, OKX, and BingX",
+        suitableFor: "want ready-made, AI-filtered trading signals with entry zones, SL, and TP delivered straight to Telegram",
+        exchanges: "BYBIT, OKX, BINGX",
         features: [
-          "Scans the entire exchange 24/7",
-          "Impulse moves and anomalies via AI modules",
-          "Point trades only — no averaging",
-          "Automatic TP and SL in every trade",
-          "Several trades at once for diversification",
+          "24/7 AI monitoring of 200+ spot and futures pairs",
+          "Complete signals: entry zone, Stop-Loss, Take-Profit targets & R:R",
+          "AI confidence score for every detected setup",
+          "Volume spike, open interest & order-book anomaly detector",
+          "Instant Telegram alerts with annotated chart snapshots",
+          "Built for both manual signal trading and future automation",
         ],
         howItWorks: [
-          { title: "Finding an asset", desc: "Finds an asset on the exchange and opens a Short or Long trade" },
-          { title: "TP and SL", desc: "Sets take-profit and stop-loss in every trade" },
-          { title: "Monitoring", desc: "Waits for the conditions to trigger and keeps scanning the exchange" },
+          { title: "Deep 24/7 Screening", desc: "Continuously scans 200+ pairs on Bybit, OKX, and BingX for anomalies" },
+          { title: "AI Noise Filtering", desc: "Filters out weak setups and fakeouts using BTC trend & higher timeframes" },
+          { title: "Level Calculation", desc: "Automatically computes entry zone, Stop-Loss, and Take-Profit targets" },
+          { title: "Instant Signal", desc: "Delivers a ready signal card to Telegram with chart and confidence score" },
+          { title: "Outcome Tracking", desc: "Tracks signal execution to targets and records AI model statistics" },
         ],
         exampleTrade: [
-          { title: "Scanning", desc: "The bot looks for pairs with sharp impulse moves on the exchange" },
-          { title: "Signal", desc: "A match with the algorithm's patterns is found" },
-          { title: "Entry", desc: "A point trade is opened in Long or Short" },
-          { title: "TP and SL", desc: "Take-profit and stop-loss are set, with no averaging" },
-          { title: "Closing", desc: "The trade closes on one of the conditions and monitoring continues" },
+          { title: "Anomaly Detection", desc: "Bot spots an unusual volume inflow and structure breakout on SUI/USDT" },
+          { title: "AI Verification", desc: "Neural model checks 1H/4H trend and assigns a 92% confidence score" },
+          { title: "Signal Delivery", desc: "Telegram alert arrives: entry $3.420–3.455, SL $3.340, TP1 $3.580, TP2 $3.710" },
+          { title: "Target Reached", desc: "Price hits TP2 (+7.45%) and the bot sends an outcome summary" },
         ],
       },
     },
@@ -822,6 +886,8 @@ export function getBot(slug: string): BotData | undefined {
   return bots.find(
     (b) =>
       b.slug === slug ||
-      ((slug === "cryptosuperstock" || slug === "synchro-bot") && b.slug === "synchrobot")
+      ((slug === "cryptosuperstock" || slug === "synchro-bot") && b.slug === "synchrobot") ||
+      (slug === "synchro-spot" && b.slug === "synchrospot") ||
+      (slug === "cryptohunter" && b.slug === "cryptohunter-ai")
   );
 }

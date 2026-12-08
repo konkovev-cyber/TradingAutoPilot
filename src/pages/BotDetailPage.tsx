@@ -25,7 +25,7 @@ export default function BotDetailPage() {
   const c = useContent();
   const contacts = useContacts();
   const bots = useBots();
-  const bot = bots.find((b) => b.slug === slug || ((slug === "cryptosuperstock" || slug === "synchro-bot") && b.slug === "synchrobot") || (slug === "synchro-spot" && b.slug === "synchrospot")) ?? null;
+  const bot = bots.find((b) => b.slug === slug || ((slug === "cryptosuperstock" || slug === "synchro-bot") && b.slug === "synchrobot") || (slug === "synchro-spot" && b.slug === "synchrospot") || (slug === "cryptohunter" && b.slug === "cryptohunter-ai")) ?? null;
   const [copied, setCopied] = useState(false);
 
   const isTouch = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
@@ -440,7 +440,7 @@ export default function BotDetailPage() {
               {botText(bot, lang).howItWorks.length > 0 && (
                 <div>
                   <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-4">
-                    {bot.slug === "synchrobot" || bot.slug === "synchrospot" || bot.slug === "synchro-spot"
+                    {bot.slug === "synchrobot" || bot.slug === "synchrospot" || bot.slug === "synchro-spot" || bot.slug === "cryptohunter-ai" || bot.slug === "cryptohunter"
                       ? "Что делает робот:"
                       : c("botDetail", "howEarn", t("botDetail.howEarn"))}
                   </h3>

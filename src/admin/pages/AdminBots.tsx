@@ -168,7 +168,7 @@ export default function AdminBots() {
       example: Array.isArray(bot.example_trade)
         ? bot.example_trade.map((s: Json) => ({ title: String(s?.title ?? ""), desc: String(s?.desc ?? "") }))
         : [],
-      capabilities: Array.isArray(bot.capabilities)
+      capabilities: Array.isArray(bot.capabilities) && bot.capabilities.length > 0
         ? bot.capabilities.map((s: Json) => ({ title: String(s?.title ?? ""), desc: String(s?.desc ?? "") }))
         : ((bot.slug === "synchrobot" || (bot as any).id === "synchrobot" || bot.slug === "synchrospot" || (bot as any).id === "synchrospot")
             ? [
@@ -178,7 +178,15 @@ export default function AdminBots() {
                 { title: "Статистика и журнал", desc: "Открытые позиции, история сделок, PnL и «живой» журнал работы" },
                 { title: "Надёжные уведомления", desc: "Отчёты в Telegram не теряются даже при временном обрыве связи" }
               ]
-            : []),
+            : (bot.slug === "cryptohunter-ai" || (bot as any).id === "cryptohunter-ai")
+              ? [
+                  { title: "Сканер 200+ монет", desc: "Круглосуточный анализ спота и фьючерсов на Bybit, OKX и BingX без задержек" },
+                  { title: "AI-оценка вероятности", desc: "Каждый сигнал получает рейтинг уверенности (0–100%) по 12+ рыночным метрикам" },
+                  { title: "Готовые точки входа", desc: "Зона покупки/продажи, Stop-Loss и несколько целей Take-Profit в одном сообщении" },
+                  { title: "Фильтр ложных пробоев", desc: "Отсекает рыночный шум и опасные входы перед резкими движениями BTC" },
+                  { title: "Графики и алерты 24/7", desc: "Мгновенная доставка сетапов в Telegram с разметкой уровней на графике" }
+                ]
+              : []),
       heroSpecs: { ...getDefaultHeroSpecs(bot.slug), ...(bot.i18n?.heroSpecs || {}) },
       telegramDemo: { ...getDefaultTelegramDemo(bot.slug), ...(bot.i18n?.telegramDemo || {}) },
       en: {
