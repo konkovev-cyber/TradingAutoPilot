@@ -1011,7 +1011,7 @@ export default function BotBacktest({ bot }: { bot: BotData }) {
               </h2>
 
               {/* Deposit Buttons */}
-              <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800/90 p-1 border border-slate-200/80 dark:border-slate-700/80">
+              <div className="inline-flex flex-wrap items-center rounded-xl bg-slate-100 dark:bg-slate-800/90 p-1 border border-slate-200/80 dark:border-slate-700/80">
                 {deposits.map((val) => {
                   const isActive = selectedDeposit === val;
                   return (

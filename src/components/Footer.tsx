@@ -78,7 +78,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
               <li><a href={contacts.telegram} target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 dark:hover:text-white transition-colors">Telegram</a></li>
               <li><Link to="/#bots" className="hover:text-gray-900 dark:hover:text-white transition-colors">{c("footer", "robotsTitle", t("footer.robots"))}</Link></li>
-              <li><a href="#" className="hover:text-gray-900 dark:hover:text-white transition-colors">{c("footer", "knowledgeTitle", t("footer.knowledge") || "Knowledge base")}</a></li>
+              <li><Link to="/#faq" className="hover:text-gray-900 dark:hover:text-white transition-colors">{c("footer", "knowledgeTitle", t("footer.knowledge") || "Knowledge base")}</Link></li>
             </ul>
           </div>
 

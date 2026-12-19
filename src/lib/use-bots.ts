@@ -118,6 +118,12 @@ function toBotData(row: Json): BotData {
   const i18n: BotData["i18n"] = {};
   if (Object.keys(ruOv).length > 0) i18n.ru = ruOv;
   if (Object.keys(enOv).length > 0) i18n.en = enOv;
+  if (i18nRaw.telegramDemo && typeof i18nRaw.telegramDemo === "object") {
+    i18n.telegramDemo = i18nRaw.telegramDemo;
+  }
+  if (i18nRaw.heroSpecs && typeof i18nRaw.heroSpecs === "object") {
+    i18n.heroSpecs = i18nRaw.heroSpecs;
+  }
 
   return {
     slug,

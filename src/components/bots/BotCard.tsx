@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, TrendingUp, Gauge, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useContent } from "@/lib/site-content";
-import type { BotData } from "@/data/bots";
+import { botText, type BotData } from "@/data/bots";
 
 const iconMap: Record<string, LucideIcon> = {
   synchrobot: Gauge,
@@ -106,9 +106,9 @@ export function BotReturns({ bot }: { bot: BotData }) {
 }
 
 export default function BotCard({ bot, compact = false }: { bot: BotData; compact?: boolean }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const c = useContent();
-  const b = bot;
+  const b = botText(bot, lang);
 
   if (compact) {
     return (

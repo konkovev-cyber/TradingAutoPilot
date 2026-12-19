@@ -280,7 +280,9 @@ export default function BotDetailPage() {
                       href={contacts.telegram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/20 transition-all hover:scale-[1.02] active:scale-100 flex-1 sm:flex-initial"
+                      className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold shadow-md transition-all hover:scale-[1.02] active:scale-100 flex-1 sm:flex-initial ${
+                        accentColor === "#7B61FF" || accentColor === "#FF4D6A" ? "text-white" : "text-slate-950"
+                      }`}
                       style={{ background: accentColor }}
                     >
                       <Send size={16} />

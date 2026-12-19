@@ -69,40 +69,57 @@ export default function Products() {
                   </div>
                 </div>
 
-                <p className="relative mb-3 text-sm font-medium leading-snug text-gray-800 dark:text-gray-200">{b.slogan}</p>
+                <p className="relative mb-3 text-sm font-semibold leading-snug text-gray-800 dark:text-gray-100">{b.slogan}</p>
 
-                {bot.slug === "synchrobot" && (
-                  <div className="relative mb-5 space-y-3">
-                    <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">{b.fullDesc}</p>
-                    {b.suitableFor && (
-                      <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-                        <span className="font-semibold text-gray-800 dark:text-white">Подойдёт тем, кто: </span>
-                        {b.suitableFor}
-                      </p>
-                    )}
-                    {b.exchanges && (
-                      <div>
-                        <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                          Доступные биржи
+                <div className="relative mb-5 space-y-3 flex-grow">
+                  <p className="text-xs sm:text-sm leading-relaxed text-gray-500 dark:text-gray-400 line-clamp-4">
+                    {b.shortDesc || b.fullDesc}
+                  </p>
+                  {b.suitableFor && (
+                    <p className="text-xs sm:text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                      <span className="font-semibold text-gray-800 dark:text-white">Подойдёт тем, кто: </span>
+                      {b.suitableFor}
+                    </p>
+                  )}
+                  {b.exchanges && (
+                    <div className="pt-1">
+                      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                        Биржи
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {b.exchanges.split(",").map((x) => (
+                          <span
+                            key={x}
+                            className="rounded-md border border-gray-200/80 bg-gray-100/80 px-2.5 py-0.5 text-[11px] font-bold text-gray-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-gray-200"
+                          >
+                            {x.trim()}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {b.returns && b.returns.length > 0 && (
+                  <div className="relative mb-5 grid grid-cols-3 gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                    {b.returns.slice(0, 3).map((r, ri) => (
+                      <div key={ri} className="text-center">
+                        <div className="text-xs sm:text-sm font-extrabold tabular-nums truncate" style={{ color: accent }}>
+                          {r.value}
                         </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {b.exchanges.split(",").map((x) => (
-                            <span
-                              key={x}
-                              className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                            >
-                              {x.trim()}
-                            </span>
-                          ))}
+                        <div className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          {r.period}
                         </div>
                       </div>
-                    )}
+                    ))}
                   </div>
                 )}
 
                 <Link
                   to={`/bots/${bot.slug}`}
-                  className="relative mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold text-white transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500/60"
+                  className={`relative mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500/60 ${
+                    accent === "#7B61FF" || accent === "#FF4D6A" ? "text-white" : "text-slate-950"
+                  }`}
                   style={{ background: accent, boxShadow: `0 14px 34px -14px ${bot.colorDim.replace("0.12", "0.7")}` }}
                 >
                   {c("products", "detail", t("products.detail"))}

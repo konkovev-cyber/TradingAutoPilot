@@ -1,7 +1,9 @@
-﻿import { useBots } from "@/lib/use-bots";
+﻿import { Link } from "react-router-dom";
+import { useBots } from "@/lib/use-bots";
 import { useI18n } from "@/lib/i18n";
 import { botText } from "@/data/bots";
 import { useContent } from "@/lib/site-content";
+import { BotAvatar } from "@/components/bots/BotCard";
 
 export default function Compare({ id, compact = false }: { id?: string; compact?: boolean }) {
   const { t, lang } = useI18n();
@@ -36,9 +38,12 @@ export default function Compare({ id, compact = false }: { id?: string; compact?
                 className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_2px_8px_rgba(15,23,42,0.06),0_14px_36px_-16px_rgba(15,23,42,0.22)] ring-1 ring-gray-900/[0.06] dark:border-gray-600 dark:bg-gray-900 dark:shadow-[0_2px_8px_rgba(0,0,0,0.45),0_18px_44px_-18px_rgba(0,0,0,0.7)] dark:ring-white/[0.08]"
               >
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5" style={{ background: `linear-gradient(90deg, transparent, ${bot.color}, transparent)` }} />
-                <div className="flex items-center gap-2 border-b border-gray-100 bg-gradient-to-b from-gray-50 to-gray-100 px-4 py-3 dark:border-gray-700 dark:from-gray-800 dark:to-gray-800/60">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: bot.color, boxShadow: `0 0 8px ${bot.color}` }} />
-                  <span className="text-sm font-bold text-gray-900 dark:text-white">{b.name}</span>
+                <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gradient-to-b from-gray-50 to-gray-100 px-4 py-3 dark:border-gray-700 dark:from-gray-800 dark:to-gray-800/60">
+                  <Link to={`/bots/${bot.slug}`} className="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity">
+                    <BotAvatar bot={bot} size={28} />
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: bot.color, boxShadow: `0 0 8px ${bot.color}` }} />
+                    <span className="truncate text-sm font-bold text-gray-900 dark:text-white">{b.name}</span>
+                  </Link>
                 </div>
                 <dl className="divide-y divide-gray-100 dark:divide-gray-700">
                   {rows.map((row) => (
@@ -93,10 +98,11 @@ export default function Compare({ id, compact = false }: { id?: string; compact?
                       key={bot.slug}
                       className="border-b-2 border-l border-gray-200 p-4 text-center text-sm font-bold text-gray-900 dark:border-gray-600 dark:text-white lg:p-6"
                     >
-                      <span className="inline-flex items-center justify-center gap-2">
+                      <Link to={`/bots/${bot.slug}`} className="inline-flex items-center justify-center gap-2.5 hover:opacity-80 transition-opacity">
+                        <BotAvatar bot={bot} size={28} />
                         <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: bot.color, boxShadow: `0 0 8px ${bot.color}` }} />
-                        {botText(bot, lang).name}
-                      </span>
+                        <span>{botText(bot, lang).name}</span>
+                      </Link>
                     </th>
                   ))}
                 </tr>
