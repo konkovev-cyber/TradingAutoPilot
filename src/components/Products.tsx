@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Mail, Phone, Send, AlertTriangle } from "lucide-react";
@@ -7,11 +8,25 @@ import { useBots } from "@/lib/use-bots";
 import { botText } from "@/data/bots";
 import { BotAvatar } from "@/components/bots/BotCard";
 
+const EXCHANGE_FILTERS = [
+  { id: "ALL", ru: "Все биржи", en: "All exchanges" },
+  { id: "BYBIT", ru: "Bybit", en: "Bybit" },
+  { id: "OKX", ru: "OKX", en: "OKX" },
+  { id: "BINGX", ru: "BingX", en: "BingX" },
+] as const;
+
 export default function Products() {
   const { t, lang } = useI18n();
   const c = useContent();
   const contacts = useContacts();
   const bots = useBots();
+  const [exchangeFilter, setExchangeFilter] = useState<string>("ALL");
+
+  const filteredBots = bots.filter((bot) => {
+    if (exchangeFilter === "ALL") return true;
+    const ex = (botText(bot, lang).exchanges || bot.exchanges || "").toUpperCase();
+    return ex.includes(exchangeFilter);
+  });
 
   return (
     <section id="bots" className="section-padding bg-gray-50 py-12 sm:py-16 md:py-20 transition-colors duration-300 dark:bg-gray-900">
@@ -35,10 +50,30 @@ export default function Products() {
               </span>
             ))}
           </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            {EXCHANGE_FILTERS.map((f) => {
+              const active = exchangeFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setExchangeFilter(f.id)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
+                    active
+                      ? "border-blue-600 bg-blue-600 text-white shadow-sm dark:border-cyan-400 dark:bg-cyan-400 dark:text-slate-950"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/25 dark:hover:text-white"
+                  }`}
+                >
+                  {lang === "en" ? f.en : f.ru}
+                </button>
+              );
+            })}
+          </div>
         </motion.div>
 
         <div className="grid gap-5 md:grid-cols-3">
-          {bots.map((bot, index) => {
+          {filteredBots.map((bot, index) => {
             const b = botText(bot, lang);
             const accent = bot.color === "#00FFB2" ? "#00c98d" : bot.color;
             return (

@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useBots } from "@/lib/use-bots";
 import { useI18n } from "@/lib/i18n";
 import { botText } from "@/data/bots";

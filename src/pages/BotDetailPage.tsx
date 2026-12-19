@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, AlertTriangle, Share2, Send, ShieldCheck, Play, TrendingUp, Sparkles, Activity, Users } from "lucide-react";
+import { ArrowLeft, Check, AlertTriangle, Share2, Send, ShieldCheck, Play, TrendingUp, Sparkles, Activity, Users, BellRing } from "lucide-react";
 import { useBots } from "@/lib/use-bots";
 import Header from "@/components/Header";
 import FloatingContact from "@/components/FloatingContact";
@@ -27,6 +27,30 @@ export default function BotDetailPage() {
   const bots = useBots();
   const bot = bots.find((b) => b.slug === slug || ((slug === "cryptosuperstock" || slug === "synchro-bot") && b.slug === "synchrobot") || (slug === "synchro-spot" && b.slug === "synchrospot") || (slug === "cryptohunter" && b.slug === "cryptohunter-ai")) ?? null;
   const [copied, setCopied] = useState(false);
+  const [waitlistContact, setWaitlistContact] = useState("");
+  const [waitlistStatus, setWaitlistStatus] = useState<"idle" | "sending" | "sent">("idle");
+
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!waitlistContact.trim() || !bot) return;
+    setWaitlistStatus("sending");
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Ранний доступ",
+          contact: waitlistContact.trim(),
+          bot: botText(bot, lang).name,
+          message: `Запрос на уведомление о запуске ${botText(bot, lang).name}`,
+        }),
+      });
+    } catch {
+      // ignore network fallback
+    }
+    setWaitlistStatus("sent");
+    setWaitlistContact("");
+  };
 
   const isTouch = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
 
@@ -469,6 +493,54 @@ export default function BotDetailPage() {
               {/* 6. БЭКТЕСТЫ И ДИНАМИКА ДЕПОЗИТА (для SynchroTrade Bot и SynchroSpot Bot) */}
               {(bot.slug === "synchrobot" || bot.slug === "synchro-bot" || bot.slug === "synchrospot" || bot.slug === "synchro-spot") && (
                 <BotBacktest bot={bot} />
+              )}
+
+              {/* 6.1 РАННИЙ ДОСТУП (для ботов в разработке) */}
+              {bot.inDevelopment && (
+                <div className="relative overflow-hidden rounded-3xl border border-amber-300/70 dark:border-amber-500/35 bg-gradient-to-br from-amber-50 via-white to-violet-50/40 dark:from-amber-950/20 dark:via-[#0c1424] dark:to-violet-950/25 p-6 sm:p-8 shadow-sm">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div className="space-y-2 max-w-xl">
+                      <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+                        <BellRing size={13} />
+                        <span>{lang === "en" ? "Early access & launch alert" : "Ранний доступ и уведомление о запуске"}</span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                        {lang === "en" ? `Get notified when ${botText(bot, lang).name} launches` : `Узнайте первым о запуске ${botText(bot, lang).name}`}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                        {lang === "en"
+                          ? "Leave your Telegram @username or email — we will message you as soon as closed beta opens."
+                          : "Оставьте ваш Telegram (@username) или email — мы напишем вам, как только откроется доступ к роботу."}
+                      </p>
+                    </div>
+
+                    {waitlistStatus === "sent" ? (
+                      <div className="inline-flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-sm font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                        <Check size={18} />
+                        <span>{lang === "en" ? "You are on the early-access list!" : "Вы в списке! Мы уведомим вас о запуске."}</span>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto lg:min-w-[380px]">
+                        <input
+                          type="text"
+                          required
+                          value={waitlistContact}
+                          onChange={(e) => setWaitlistContact(e.target.value)}
+                          placeholder={lang === "en" ? "@username or email" : "@username в Telegram или email"}
+                          className="flex-1 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900/90 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+                        />
+                        <button
+                          type="submit"
+                          disabled={waitlistStatus === "sending"}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-3 text-sm shadow-md transition-all cursor-pointer disabled:opacity-60 shrink-0"
+                        >
+                          <BellRing size={15} />
+                          <span>{waitlistStatus === "sending" ? "..." : (lang === "en" ? "Notify me" : "Уведомить о запуске")}</span>
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
               )}
 
               {/* 7. CTA КНОПКИ */}
